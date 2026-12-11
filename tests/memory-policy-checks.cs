@@ -1,9 +1,9 @@
 #:property PublishAot=false
 #:property TargetFramework=net11.0-windows10.0.26100.0
-#:project ../src/BetterTaskManager.Core/BetterTaskManager.Core.csproj
+#:project ../src/NaxTaskManager.Core/NaxTaskManager.Core.csproj
 // Pure fixtures: no memory trimming, firewall changes or service installation.
-using BetterTaskManager.Core.Monitoring;
-using BetterTaskManager.Core.Firewall;
+using NaxTaskManager.Core.Monitoring;
+using NaxTaskManager.Core.Firewall;
 
 int failures = 0;
 void Check(string name, bool pass)

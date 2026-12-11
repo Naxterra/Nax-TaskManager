@@ -1,13 +1,13 @@
 #:property PublishAot=false
 #:property TargetFramework=net11.0-windows10.0.26100.0
-#:project ../src/BetterTaskManager.Core/BetterTaskManager.Core.csproj
+#:project ../src/NaxTaskManager.Core/NaxTaskManager.Core.csproj
 // Memory rules: validation, the stored form, and enforcement on a child process of this test (never on other apps).
 // Runs without administrator rights: trimming and the memory priority work on the user's own processes.
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Text.Json;
-using BetterTaskManager.Core.Monitoring;
-using BetterTaskManager.Core.Native;
+using NaxTaskManager.Core.Monitoring;
+using NaxTaskManager.Core.Native;
 
 if (args.Length == 2 && args[0] == "--hog")
 {

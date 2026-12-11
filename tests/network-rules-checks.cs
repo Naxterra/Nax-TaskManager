@@ -1,11 +1,11 @@
 #:property PublishAot=false
 #:property TargetFramework=net11.0-windows10.0.26100.0
-#:project ../src/BetterTaskManager.Core/BetterTaskManager.Core.csproj
+#:project ../src/NaxTaskManager.Core/NaxTaskManager.Core.csproj
 // Checks for the per-app network rules: parsing, address ranges, scopes and the first-match order.
 // Run: dotnet run --file tests/network-rules-checks.cs   (no administrator rights needed; touches no filters)
 using System.Net;
-using BetterTaskManager.Core.Firewall;
-using BetterTaskManager.Core.Network;
+using NaxTaskManager.Core.Firewall;
+using NaxTaskManager.Core.Network;
 
 int failures = 0;
 void Check(string name, bool ok, string detail = "")

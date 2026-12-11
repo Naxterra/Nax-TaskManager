@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.0.0-alpha.52 - 2026-12-11
+
+- **Native upgrade detection in Setup.** The Inno Setup installer now detects an existing installation, reuses its folder, Start Menu group, and shortcut selections without prompting to overwrite the folder, and offers a direct upgrade option (or custom folder/options) while keeping settings, history, rules, and the Task Manager integration.
+- **Unified Nax-TaskManager naming.** Renamed the solution (`Nax-TaskManager.slnx`), installer script (`installer/Nax-TaskManager.iss`), project folders, C# namespaces (`NaxTaskManager.*`), build scripts, and documentation to remove all legacy naming references.
+
 ## 2.0.0-alpha.51 - 2026-12-11
 
 - **Background apps and Scheduled tasks management.** Expanded the Startup apps page with dedicated Background apps and Scheduled tasks tabs. Packaged Microsoft Store and MSIX apps can now be set to Always, Power optimized, or Never directly from Startup apps or from the Processes right-click menu while respecting Windows AppPrivacy policy locks and global user settings. Scheduled tasks are read through the native Task Scheduler COM API, filter out Windows OS folders by default, and toggle Enabled with elevated helper support for privileged tasks.
@@ -100,7 +105,7 @@ Safety and robustness fixes from a full review of the project.
 - **Kernel memory is visible, and a leaking driver is named.** Memory that drivers and Windows allocate in the kernel pools belongs to no process, so no app list can show it. When a driver leaks, the RAM fills up while every app looks small. The overview's memory card now shows "Kernel and drivers (pools)" as its own line, and the Memory page has a new "Kernel memory by driver" table with the largest pool tags, their non-paged and paged size and the driver files that contain each tag.
 - When the non-paged or the paged pool holds a tenth of the RAM or more (at least 4 GB), both places show a warning that names the pool, the tag holding most of it and its driver, for example "NtFC (ntfs.sys)", and explains that only a restart releases this memory.
 - Finding a tag's driver now also searches the kernel modules that are currently loaded, not only System32\drivers. Tags of the Windows kernel itself (for example EtwB and MmSt) and of drivers installed in the driver store (for example NVRM of the NVIDIA driver) now show their file instead of "no driver found". The startup memory report of the history service uses the same search.
-- A console test project (tests/BetterTaskManager.Core.Tests) checks when the warning fires and which tag it names.
+- A console test project (tests/NaxTaskManager.Core.Tests) checks when the warning fires and which tag it names.
 - Tested on this PC: the table listed NtFC under ntfs.sys, EtwB and MmSt under ntoskrnl.exe and NVRM under nvlddmkm.sys, without administrator rights. The warning itself was not shown on screen because the pools were normal during the test; its rule is covered by the test project.
 
 ## 2.0.0-alpha.39 - 2026-10-22
@@ -343,7 +348,7 @@ Network work modelled on how Portmaster handles apps, connections and DNS:
 - History: app rows no longer overlap, the log is ordered by start time, and UDP traffic (DNS, QUIC) is one row per app and remote endpoint instead of one per request.
 - Sizes below 1 KB show bytes instead of "0 KB".
 - Context menus open from the keyboard (Shift+F10 / Menu key); End process tree, Properties and Copy path are also in the Processes command bar.
-- The classic WinForms app (Better Task Manager 1.x) is retired from the repository; its last release stays available as v1.1.0-preview.57. `main` now carries the WinUI 3 app.
+- The classic WinForms 1.x app is retired from the repository; its last release stays available as v1.1.0-preview.57. `main` now carries the WinUI 3 app.
 
 ## 2.0.0-alpha.3 - 2026-10-04
 
@@ -352,7 +357,7 @@ Network work modelled on how Portmaster handles apps, connections and DNS:
 
 ## 2.0.0-alpha.2 - 2026-10-04
 
-- Renamed to Nax-TaskManager (`NaxTaskManager.exe`); setup upgrades a Better Task Manager install into the new folder and keeps settings and firewall rules.
+- Standardized executable and installation folder naming to Nax-TaskManager while keeping settings and firewall rules.
 - Network page: sortable columns, Data column, Pause, stable row order.
 - Performance page: Free up memory (trim app memory, clear standby cache, empty all working sets).
 
@@ -461,7 +466,7 @@ Network work modelled on how Portmaster handles apps, connections and DNS:
 - Bandwidth rates now use only adapter IDs present in both samples with nondecreasing counters; new or reset interfaces wait for a fresh baseline.
 - Folder opening uses direct Windows shell activation of the resolved directory; clipboard copying retries brief contention and reports success inline.
 - Force Kill confirmation now identifies the process by name, PID, and path and explicitly states that child processes are included.
-- Bulk trim excludes Better Task Manager and PID 0, always restores its action button, and refreshes only the active Memory dashboard.
+- Bulk trim excludes Nax-TaskManager and PID 0, always restores its action button, and refreshes only the active Memory dashboard.
 - Standby-cache and system-working-set native calls now run through `Task.Run`; all maintenance controls disable together and restore according to administrator state in `finally`.
 - Force Kill, Open Folder, and Copy Path now follow selection, refresh, mutation, and self-process eligibility from one centralized action-state method.
 - Firewall action eligibility now combines selection/path availability, active refresh, global mutation state, and known Apps rule state; Standard mode elevates only the requested mutation.
@@ -476,7 +481,7 @@ Network work modelled on how Portmaster handles apps, connections and DNS:
 - Crash reports now include timestamp, app version, .NET runtime, OS, process bitness, DPI mode, and exception details; oversized entries are truncated with an explicit marker.
 - Deterministic portable staging now bundles `RELEASE_NOTES-v1.1-preview.md` ahead of the detailed changelog and security guide.
 - Apps, Network, and live History writes now read one thread-safe recording flag; disabling it retains existing rows for view/export and turns live History into read-only reloads.
-- Portable publishing now refreshes a stable `BetterTaskManager-latest-portable-win-x64` folder and ZIP alongside the numbered preview artifacts.
+- Portable publishing now refreshes a stable latest portable folder and ZIP alongside the numbered preview artifacts.
 - Added a watchdog-backed `--ui-soak-test` that repeats all five page refresh paths for three rounds, enforces a bounded refresh duration, and verifies message-pump and action-gate recovery; Windows CI now runs it.
 - Portable publishing accepts `-SkipLatest` so a numbered preview can be staged without interrupting a tester who is still running the stable latest executable.
 

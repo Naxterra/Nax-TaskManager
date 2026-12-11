@@ -4,7 +4,7 @@ param()
 $ErrorActionPreference = "Stop"
 
 $root = Split-Path -Parent $PSScriptRoot
-[xml]$projectXml = Get-Content -LiteralPath (Join-Path $root "src\BetterTaskManager.Fluent\BetterTaskManager.Fluent.csproj")
+[xml]$projectXml = Get-Content -LiteralPath (Join-Path $root "src\NaxTaskManager.Fluent\NaxTaskManager.Fluent.csproj")
 $version = [string]$projectXml.Project.PropertyGroup.Version
 $testAppId = "{{7A0B9BC3-3768-472D-819D-8C977CDA49DA}"
 $testRegistryAppId = "{7A0B9BC3-3768-472D-819D-8C977CDA49DA}"
@@ -15,7 +15,7 @@ $InstallerPath = Join-Path $root "artifacts\$testInstallerBaseName.exe"
     -UninstallRegistryId $testRegistryAppId -InstallerBaseNameOverride $testInstallerBaseName `
     -DisableCloseApplications -SkipReleaseChecksums
 if (-not (Test-Path -LiteralPath $InstallerPath)) { throw "Installer not found: $InstallerPath" }
-$sourceIconPath = Join-Path $root "src\BetterTaskManager.Fluent\Assets\AppIcon.ico"
+$sourceIconPath = Join-Path $root "src\NaxTaskManager.Fluent\Assets\AppIcon.ico"
 if (-not (Test-Path -LiteralPath $sourceIconPath)) { throw "Source icon not found: $sourceIconPath" }
 
 Add-Type -AssemblyName System.Drawing.Common

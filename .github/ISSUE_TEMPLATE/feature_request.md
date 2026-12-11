@@ -6,7 +6,7 @@ labels: enhancement
 assignees: ""
 ---
 
-## What should Better Task Manager do?
+## What should Nax-TaskManager do?
 
 
 ## Why is this useful for admins?

@@ -2,7 +2,7 @@
 
 A Windows 11 Task Manager replacement whose numbers add up, with per-app network monitoring in the spirit of Portmaster: which app talks to which host, how fast, and how much over the last 30 days.
 
-Built with WinUI 3 (Fluent design) on .NET 11. Formerly *Better Task Manager*.
+Built with WinUI 3 (Fluent design) on .NET 11.
 
 ## Features
 
@@ -30,7 +30,7 @@ Built with WinUI 3 (Fluent design) on .NET 11. Formerly *Better Task Manager*.
 
 ## Install
 
-Download `NaxTaskManager-v<version>-setup-win-x64.exe` from [Releases](https://github.com/Naxterra/Nax-TaskManager/releases). Setup installs for the current user (no administrator rights needed) into `%LOCALAPPDATA%\Programs\Nax-TaskManager` and replaces an older Better Task Manager install. A portable ZIP is attached to each release as well.
+Download `NaxTaskManager-v<version>-setup-win-x64.exe` from [Releases](https://github.com/Naxterra/Nax-TaskManager/releases). Setup detects existing installations and offers a direct upgrade while preserving settings, history, rules, and the Task Manager integration. A portable ZIP is attached to each release as well.
 
 ## Administrator rights
 
@@ -58,7 +58,7 @@ The History service stores its database in `C:\ProgramData\NaxTaskManager`. Ever
 
 ```powershell
 scripts\test.ps1                # build + all seven regression runners
-dotnet build BetterTaskManager.slnx -c Release
+dotnet build Nax-TaskManager.slnx -c Release
 scripts\publish-fluent.ps1      # portable folder + ZIP in artifacts\
 scripts\build-installer.ps1     # Inno Setup installer + SHA256SUMS
 scripts\test-installer.ps1      # install / upgrade / smoke test / uninstall under a test AppId
@@ -68,9 +68,9 @@ Requires the .NET 11 SDK and Inno Setup 7 (`winget install JRSoftware.InnoSetup.
 
 | Project | Purpose |
 |---|---|
-| `src/BetterTaskManager.Core` | Collection without UI: native process reader, network tables, kernel network trace, DNS names, firewall rules, history store, service feed |
-| `src/BetterTaskManager.Fluent` | The WinUI 3 app (`Nax-TaskManager.exe`) |
-| `src/BetterTaskManager.HistoryService` | The background history service (`Nax-TaskManager.HistoryService.exe`) |
+| `src/NaxTaskManager.Core` | Collection without UI: native process reader, network tables, kernel network trace, DNS names, firewall rules, history store, service feed |
+| `src/NaxTaskManager.Fluent` | The WinUI 3 app (`Nax-TaskManager.exe`) |
+| `src/NaxTaskManager.HistoryService` | The background history service (`Nax-TaskManager.HistoryService.exe`) |
 
 ## License
 

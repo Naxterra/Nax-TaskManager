@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="NaxTaskManager.Fluent.Views.SettingsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <ScrollViewer>
+        <StackPanel Padding="20,8,20,24" Spacing="6" MaxWidth="900" HorizontalAlignment="Left">
+            <StackPanel Orientation="Horizontal" Spacing="12" Margin="0,0,0,10">
+                <Border Width="38" Height="38" CornerRadius="11" Background="{ThemeResource BadgeIdleBrush}" VerticalAlignment="Center">
+                    <FontIcon Glyph="&#xE713;" FontSize="19" Foreground="{ThemeResource ToneIdleBrush}" />
+                </Border>
+                <TextBlock x:Uid="SettingsPage_1" Text="Settings" Style="{StaticResource PageTitleStyle}" VerticalAlignment="Center" />
+            </StackPanel>
+
+            <Border Style="{StaticResource CardStyle}">
+                <Grid ColumnSpacing="16">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <FontIcon Glyph="&#xE895;" VerticalAlignment="Center" />
+                    <StackPanel Grid.Column="1">
+                        <TextBlock x:Uid="SettingsPage_2" Text="Update speed" />
+                        <TextBlock x:Uid="SettingsPage_3" Text="How often processes, memory and connections are refreshed." Style="{StaticResource MutedTextStyle}" />
+                    </StackPanel>
+                    <ComboBox x:Name="IntervalBox" Grid.Column="2" MinWidth="160" VerticalAlignment="Center" SelectionChanged="IntervalBox_SelectionChanged">
+                        <ComboBoxItem x:Uid="SettingsPage_4" Content="High (0.5 s)" Tag="500" />
+                        <ComboBoxItem x:Uid="SettingsPage_5" Content="Normal (1 s)" Tag="1000" />
+                        <ComboBoxItem x:Uid="SettingsPage_6" Content="Low (2 s)" Tag="2000" />
+                        <ComboBoxItem x:Uid="SettingsPage_7" Content="Very low (5 s)" Tag="5000" />
+                    </ComboBox>
+                </Grid>
+            </Border>
+
+            <Border Style="{StaticResource CardStyle}">
+                <Grid ColumnSpacing="16">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <FontIcon Glyph="&#xE790;" VerticalAlignment="Center" />
+                    <StackPanel Grid.Column="1">
+                        <TextBlock x:Uid="SettingsPage_8" Text="App theme" />
+                        <TextBlock x:Uid="SettingsPage_9" Text="Follow Windows or force light or dark." Style="{StaticResource MutedTextStyle}" />
+                    </StackPanel>
+                    <ComboBox x:Name="ThemeBox" Grid.Column="2" MinWidth="160" VerticalAlignment="Center" SelectionChanged="ThemeBox_SelectionChanged">
+                        <ComboBoxItem x:Uid="SettingsPage_10" Content="Use system setting" Tag="System" />
+                        <ComboBoxItem x:Uid="SettingsPage_11" Content="Light" Tag="Light" />
+                        <ComboBoxItem x:Uid="SettingsPage_12" Content="Dark" Tag="Dark" />
+                    </ComboBox>
+                </Grid>
+            </Border>
+
+            <Border Style="{StaticResource CardStyle}">
+                <Grid ColumnSpacing="16">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <FontIcon Glyph="&#xF2B7;" VerticalAlignment="Center" />
+                    <StackPanel Grid.Column="1">
+                        <TextBlock x:Uid="SettingsPage_13" Text="Language" />
+                        <TextBlock x:Uid="SettingsPage_14" Text="Takes effect when the app starts again. Process names, window titles and paths are never translated." Style="{StaticResource MutedTextStyle}" TextWrapping="Wrap" />
+                        <HyperlinkButton x:Uid="SettingsPage_15" x:Name="RestartForLanguage" Content="Restart now" Padding="0" Visibility="Collapsed" Click="RestartForLanguage_Click" />
+                    </StackPanel>
+                    <ComboBox x:Name="LanguageBox" Grid.Column="2" MinWidth="160" VerticalAlignment="Center" SelectionChanged="LanguageBox_SelectionChanged">
+                        <ComboBoxItem x:Uid="SettingsPage_16" Content="Use system setting" Tag="System" />
+                        <ComboBoxItem x:Uid="SettingsPage_17" Content="English" Tag="en-US" />
+                        <ComboBoxItem x:Uid="SettingsPage_18" Content="Deutsch" Tag="de-DE" />
+                    </ComboBox>
+                </Grid>
+            </Border>
+
+            <Border Style="{StaticResource CardStyle}">
+                <Grid ColumnSpacing="16">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <FontIcon Glyph="&#xE7EF;" VerticalAlignment="Center" />
+                    <StackPanel Grid.Column="1">
+                        <TextBlock x:Name="ElevationTitle" />
+                        <TextBlock x:Name="ElevationText" Style="{StaticResource MutedTextStyle}" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <Button x:Uid="SettingsPage_19" x:Name="ElevateButton" Grid.Column="2" Content="Restart as administrator" VerticalAlignment="Center" Click="Elevate_Click" />
+                </Grid>
+            </Border>
+
+            <TextBlock x:Uid="SettingsPage_27" Text="System integration" Style="{StaticResource BodyStrongTextBlockStyle}" Margin="0,16,0,4" />
+            <Border Style="{StaticResource CardStyle}">
+                <Grid ColumnSpacing="16" RowSpacing="8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <FontIcon Glyph="&#xE9D5;" VerticalAlignment="Center" />
+                    <StackPanel Grid.Column="1">
+                        <TextBlock x:Uid="SettingsPage_28" Text="Replace Windows Task Manager" />
+                        <TextBlock x:Name="ReplaceStatusText" Style="{StaticResource MutedTextStyle}" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <ToggleSwitch x:Uid="SettingsPage_29" x:Name="ReplaceToggle" Grid.Column="2" MinWidth="0" VerticalAlignment="Center" OnContent="On" OffContent="Off" Toggled="ReplaceToggle_Toggled" />
+                    <TextBlock x:Uid="SettingsPage_30" Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Style="{StaticResource MutedTextStyle}" TextWrapping="Wrap"
+                               Text="Opens Nax-TaskManager when Task Manager is started from the taskbar, Ctrl+Shift+Esc, Ctrl+Alt+Del or the Start menu. This applies to every account on this PC and needs administrator approval to change. Because Windows starts the replacement without Task Manager's automatic elevation, it opens in limited mode; use Restart as administrator for full details. Removed again when you turn this off or uninstall the app." />
+                </Grid>
+            </Border>
+
+            <TextBlock x:Uid="SettingsPage_31" Text="Memory" Style="{StaticResource BodyStrongTextBlockStyle}" Margin="0,16,0,4" />
+            <Border Style="{StaticResource CardStyle}">
+                <Grid ColumnSpacing="16">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <FontIcon Glyph="&#xE964;" VerticalAlignment="Center" />
+                    <TextBlock x:Uid="SettingsPage_38" Grid.Column="1" Style="{StaticResource MutedTextStyle}" TextWrapping="Wrap" VerticalAlignment="Center"
+                               Text="The standby limit, removing written files from RAM and Windows' memory switches are now on the Performance page, under Memory tuning. Per-app memory limits are on the Rules page." />
+                    <Button x:Uid="SettingsPage_39" Grid.Column="2" Content="Open memory tuning" VerticalAlignment="Center" Click="OpenTuning_Click" />
+                </Grid>
+            </Border>
+
+            <TextBlock x:Uid="SettingsPage_20" Text="History" Style="{StaticResource BodyStrongTextBlockStyle}" Margin="0,16,0,4" />
+            <Border Style="{StaticResource CardStyle}">
+                <Grid ColumnSpacing="16" RowSpacing="8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <FontIcon Glyph="&#xE81C;" VerticalAlignment="Center" />
+                    <StackPanel Grid.Column="1">
+                        <TextBlock x:Uid="SettingsPage_21" Text="Record in the background" />
+                        <TextBlock x:Name="HistoryStatusText" Style="{StaticResource MutedTextStyle}" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <ToggleSwitch x:Uid="SettingsPage_22" x:Name="HistoryToggle" Grid.Column="2" MinWidth="0" VerticalAlignment="Center" OnContent="On" OffContent="Off" Toggled="HistoryToggle_Toggled" />
+                    <TextBlock x:Uid="SettingsPage_23" Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Style="{StaticResource MutedTextStyle}" TextWrapping="Wrap"
+                               Text="A Windows service records which apps connect to which hosts and how much data they send and receive, for 30 days. While it runs, the app also shows per-app network speed without administrator rights. The history stays on this PC in C:\ProgramData\NaxTaskManager. Every user account on this PC can read it; only administrators can change it. Turning recording off keeps the history already recorded." />
+                </Grid>
+            </Border>
+
+            <TextBlock x:Uid="SettingsPage_24" Text="About" Style="{StaticResource BodyStrongTextBlockStyle}" Margin="0,16,0,4" />
+            <Border Style="{StaticResource CardStyle}">
+                <StackPanel Spacing="4">
+                    <TextBlock x:Name="VersionText" />
+                    <TextBlock x:Uid="SettingsPage_25" Style="{StaticResource MutedTextStyle}" TextWrapping="Wrap"
+                               Text="Memory figures come from the same private working-set counters Task Manager uses. Block network adds Windows Filtering Platform filters, which also work while another firewall (for example Bitdefender) manages Windows Firewall." />
+                    <HyperlinkButton x:Uid="SettingsPage_26" x:Name="DataFolderLink" Content="Open settings folder" Padding="0" Click="DataFolder_Click" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

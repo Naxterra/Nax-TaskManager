@@ -12,9 +12,9 @@ param(
 $ErrorActionPreference = "Stop"
 
 $root = Split-Path -Parent $PSScriptRoot
-$project = Join-Path $root "src\BetterTaskManager.Fluent\BetterTaskManager.Fluent.csproj"
-$installerScript = Join-Path $root "installer\BetterTaskManager.iss"
-$iconPath = Join-Path $root "src\BetterTaskManager.Fluent\Assets\AppIcon.ico"
+$project = Join-Path $root "src\NaxTaskManager.Fluent\NaxTaskManager.Fluent.csproj"
+$installerScript = Join-Path $root "installer\Nax-TaskManager.iss"
+$iconPath = Join-Path $root "src\NaxTaskManager.Fluent\Assets\AppIcon.ico"
 $artifacts = Join-Path $root "artifacts"
 [xml]$projectXml = Get-Content -LiteralPath $project
 $version = [string]$projectXml.Project.PropertyGroup.Version

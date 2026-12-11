@@ -7,7 +7,7 @@ param()
 $ErrorActionPreference = "Stop"
 
 $root = Split-Path -Parent $PSScriptRoot
-$project = Join-Path $root "src\BetterTaskManager.Fluent\BetterTaskManager.Fluent.csproj"
+$project = Join-Path $root "src\NaxTaskManager.Fluent\NaxTaskManager.Fluent.csproj"
 $artifacts = Join-Path $root "artifacts"
 [xml]$projectXml = Get-Content -LiteralPath $project
 $version = [string]$projectXml.Project.PropertyGroup.Version

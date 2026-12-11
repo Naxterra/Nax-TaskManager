@@ -1,13 +1,13 @@
 #:property PublishAot=false
 #:property TargetFramework=net11.0-windows10.0.26100.0
-#:project ../src/BetterTaskManager.Core/BetterTaskManager.Core.csproj
+#:project ../src/NaxTaskManager.Core/NaxTaskManager.Core.csproj
 // Regression checks for history recording and DNS attribution (findings from the 2026-10-17 review).
 // Run: dotnet run --file tests/history-checks.cs   (no administrator rights needed; uses temporary databases)
 using System.Net;
 using System.Reflection;
-using BetterTaskManager.Core.History;
-using BetterTaskManager.Core.Monitoring;
-using BetterTaskManager.Core.Network;
+using NaxTaskManager.Core.History;
+using NaxTaskManager.Core.Monitoring;
+using NaxTaskManager.Core.Network;
 using Microsoft.Data.Sqlite;
 
 int failures = 0;

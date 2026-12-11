@@ -1,9 +1,9 @@
 #:property PublishAot=false
 #:property TargetFramework=net11.0-windows10.0.26100.0
-#:project ../src/BetterTaskManager.Core/BetterTaskManager.Core.csproj
+#:project ../src/NaxTaskManager.Core/NaxTaskManager.Core.csproj
 // Blocked log: grouping of firewall drops and the blocked table in a temporary database. No firewall changes.
-using BetterTaskManager.Core.Firewall;
-using BetterTaskManager.Core.History;
+using NaxTaskManager.Core.Firewall;
+using NaxTaskManager.Core.History;
 
 int failures = 0;
 void Check(string name, bool pass)

@@ -1,9 +1,9 @@
 #:property PublishAot=false
 #:property TargetFramework=net11.0-windows10.0.26100.0
-#:project ../src/BetterTaskManager.Core/BetterTaskManager.Core.csproj
+#:project ../src/NaxTaskManager.Core/NaxTaskManager.Core.csproj
 // App identity: WebView2 and CefSharp helpers belong to the app that started them. Pure fixtures.
-using BetterTaskManager.Core.Firewall;
-using BetterTaskManager.Core.Monitoring;
+using NaxTaskManager.Core.Firewall;
+using NaxTaskManager.Core.Monitoring;
 
 int failures = 0;
 void Check(string name, bool pass)

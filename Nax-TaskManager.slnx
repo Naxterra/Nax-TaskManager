@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/NaxTaskManager.Core/NaxTaskManager.Core.csproj" />
+    <Project Path="src/NaxTaskManager.Fluent/NaxTaskManager.Fluent.csproj" />
+    <Project Path="src/NaxTaskManager.HistoryService/NaxTaskManager.HistoryService.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/NaxTaskManager.Core.Tests/NaxTaskManager.Core.Tests.csproj" />
+  </Folder>
+</Solution>

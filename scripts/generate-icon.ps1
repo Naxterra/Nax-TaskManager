@@ -4,8 +4,8 @@ param()
 $ErrorActionPreference = "Stop"
 
 $root = Split-Path -Parent $PSScriptRoot
-$iconPath = Join-Path $root "src\BetterTaskManager.Fluent\Assets\AppIcon.ico"
-$previewPath = Join-Path $root "src\BetterTaskManager.Fluent\Assets\AppIcon-preview.png"
+$iconPath = Join-Path $root "src\NaxTaskManager.Fluent\Assets\AppIcon.ico"
+$previewPath = Join-Path $root "src\NaxTaskManager.Fluent\Assets\AppIcon-preview.png"
 
 Add-Type -AssemblyName System.Drawing.Common
 $gdiAssembly = [AppDomain]::CurrentDomain.GetAssemblies() | Where-Object { $_.GetName().Name -eq "System.Private.Windows.GdiPlus" } | Select-Object -First 1
@@ -20,7 +20,7 @@ using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
 using System.IO;
 
-public static class BetterTaskManagerIconGenerator
+public static class NaxTaskManagerIconGenerator
 {
     private static GraphicsPath Rounded(RectangleF rectangle, float radius)
     {
@@ -153,6 +153,6 @@ public static class BetterTaskManagerIconGenerator
 '@
 
 [System.IO.Directory]::CreateDirectory((Split-Path -Parent $iconPath)) | Out-Null
-[BetterTaskManagerIconGenerator]::Generate($iconPath, $previewPath)
+[NaxTaskManagerIconGenerator]::Generate($iconPath, $previewPath)
 Write-Host "Generated application icon: $iconPath"
 Write-Host "Generated icon preview: $previewPath"
