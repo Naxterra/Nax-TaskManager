@@ -17,6 +17,7 @@ public static class Program
     internal const string StartupDisableArgument = "--startup-disable";
     internal const string TaskEnableArgument = "--task-enable";
     internal const string TaskDisableArgument = "--task-disable";
+    internal const string TaskDeleteArgument = "--task-delete";
     internal const string ReplaceTaskManagerOnArgument = "--replace-taskmanager-on";
     internal const string ReplaceTaskManagerOffArgument = "--replace-taskmanager-off";
     internal const string UninstallCleanupArgument = "--uninstall-cleanup";
@@ -178,6 +179,26 @@ public static class Program
             try
             {
                 Core.Startup.ScheduledTasks.SetEnabled(args[1], args[0] == TaskEnableArgument);
+                return 0;
+            }
+            catch (ArgumentException)
+            {
+                return 87;
+            }
+            catch (Exception ex) when (ex is UnauthorizedAccessException or COMException or IOException)
+            {
+                if (args.Length == 3) Core.HelperResultFile.TryWrite(args[2], ex.Message);
+                return 1;
+            }
+        }
+
+        // Elevated helper mode: delete a scheduled task and exit.
+        if (args.Length is 2 or 3 && args[0] == TaskDeleteArgument)
+        {
+            if (!FirewallRules.IsElevated) return 5;
+            try
+            {
+                Core.Startup.ScheduledTasks.Delete(args[1]);
                 return 0;
             }
             catch (ArgumentException)

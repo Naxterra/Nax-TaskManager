@@ -1035,4 +1035,12 @@ First {2}, last {3}</value></data>
   <data name="Tasks_NextRun" xml:space="preserve"><value>Next run: {0}</value></data>
   <data name="Tasks_CopyPath" xml:space="preserve"><value>Copy task path</value></data>
   <data name="Tasks_NotChanged" xml:space="preserve"><value>Scheduled task "{0}" was not changed</value></data>
+  <data name="Tasks_DeleteButton.Label" xml:space="preserve"><value>Delete</value></data>
+  <data name="Tasks_Delete" xml:space="preserve"><value>Delete</value></data>
+  <data name="Tasks_DeleteTitle" xml:space="preserve"><value>Delete scheduled task "{0}"?</value></data>
+  <data name="Tasks_DeleteText" xml:space="preserve"><value>Task path: {0}
+
+This permanently removes the task from Windows Task Scheduler. You cannot undo this action.</value></data>
+  <data name="Tasks_DeleteWindowsWarning" xml:space="preserve"><value>This is a Windows system task. Deleting it may affect system maintenance or Windows features.</value></data>
+  <data name="Tasks_NotDeleted" xml:space="preserve"><value>Scheduled task "{0}" was not deleted</value></data>
 </root>

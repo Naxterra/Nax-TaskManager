@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.0-alpha.53 - 2026-12-11
+
+- **Delete scheduled tasks.** Added a Delete toolbar button, context menu item, and `Delete` key shortcut on the Scheduled tasks tab with an explicit confirmation dialog (including an extra warning for Windows system tasks) and `--task-delete` elevated helper support for privileged tasks.
+
 ## 2.0.0-alpha.52 - 2026-12-11
 
 - **Native upgrade detection in Setup.** The Inno Setup installer now detects an existing installation, reuses its folder, Start Menu group, and shortcut selections without prompting to overwrite the folder, and offers a direct upgrade option (or custom folder/options) while keeping settings, history, rules, and the Task Manager integration.

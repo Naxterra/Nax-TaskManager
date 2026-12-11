@@ -138,6 +138,11 @@ internal static class BackgroundAndTasksTests
                     try { ScheduledTasks.SetEnabled(candidate, false); }
                     catch (ArgumentException) { threw = true; }
                     Check.That(threw, $"SetEnabled did not reject '{candidate}'");
+
+                    bool deleteThrew = false;
+                    try { ScheduledTasks.Delete(candidate); }
+                    catch (ArgumentException) { deleteThrew = true; }
+                    Check.That(deleteThrew, $"Delete did not reject '{candidate}'");
                 }
             });
 

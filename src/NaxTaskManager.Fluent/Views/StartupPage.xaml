@@ -49,6 +49,11 @@
                     </Button.Flyout>
                 </Button>
                 <CommandBar DefaultLabelPosition="Right" Background="Transparent" IsDynamicOverflowEnabled="True" VerticalAlignment="Center">
+                    <AppBarButton x:Uid="Tasks_DeleteButton" x:Name="DeleteButton" Label="Delete" Visibility="Collapsed" IsEnabled="False" Click="Delete_Click">
+                        <AppBarButton.Icon>
+                            <FontIcon Glyph="&#xE74D;" />
+                        </AppBarButton.Icon>
+                    </AppBarButton>
                     <AppBarButton x:Uid="StartupPage_3" x:Name="OpenLocationButton" Label="Open file location" IsEnabled="False" Click="OpenLocation_Click">
                         <AppBarButton.Icon>
                             <FontIcon Glyph="&#xE838;" />
@@ -355,7 +360,8 @@
                         ItemContainerStyle="{StaticResource TableRowStyle}"
                         SelectionChanged="TasksList_SelectionChanged"
                         ContextRequested="TasksList_ContextRequested"
-                        DoubleTapped="TasksList_DoubleTapped">
+                        DoubleTapped="TasksList_DoubleTapped"
+                        KeyDown="TasksList_KeyDown">
                         <ListView.ItemContainerTransitions>
                             <TransitionCollection />
                         </ListView.ItemContainerTransitions>

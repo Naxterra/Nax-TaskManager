@@ -6,6 +6,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Input;
+using Windows.System;
 
 namespace NaxTaskManager.Fluent.Views;
 
@@ -114,6 +115,7 @@ public sealed partial class StartupPage : Page
 
         ToggleButton.Visibility = activeSection == BackgroundSection ? Visibility.Collapsed : Visibility.Visible;
         PermissionButton.Visibility = activeSection == BackgroundSection ? Visibility.Visible : Visibility.Collapsed;
+        DeleteButton.Visibility = activeSection == TasksSection ? Visibility.Visible : Visibility.Collapsed;
 
         UpdateSummary();
         UpdateCommands();
@@ -277,6 +279,7 @@ public sealed partial class StartupPage : Page
         {
             ScheduledTaskEntry? task = SelectedTask;
             ToggleButton.IsEnabled = task is not null;
+            DeleteButton.IsEnabled = task is not null;
             ToggleLabel.Text = task is { Enabled: false } ? Loc.Get("Startup_Enable") : Loc.Get("Startup_Disable");
             Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(ToggleButton, ToggleLabel.Text);
             ToggleIcon.Glyph = task is { Enabled: false } ? "\uE768" : "\uE7E8";
@@ -421,6 +424,15 @@ public sealed partial class StartupPage : Page
         }
     }
 
+    private void TasksList_KeyDown(object sender, KeyRoutedEventArgs e)
+    {
+        if (e.Key == VirtualKey.Delete && activeSection == TasksSection && SelectedTask is { } task)
+        {
+            e.Handled = true;
+            _ = DeleteTaskAsync(task);
+        }
+    }
+
     private void Row_PointerEntered(object sender, PointerRoutedEventArgs e) => RowMenu.Hover(sender, true);
 
     private void Row_PointerExited(object sender, PointerRoutedEventArgs e) => RowMenu.Hover(sender, false);
@@ -527,6 +539,8 @@ public sealed partial class StartupPage : Page
         menu.Items.Add(MenuItem(Loc.Get("Proc_Properties"), "\uE946", (_, _) => ProcessActions.ShowProperties(task.ExecutablePath), hasPath));
         menu.Items.Add(MenuItem(Loc.Get("Startup_CopyCommand"), "\uE8C8", (_, _) => ProcessActions.CopyText(task.Command.Length > 0 ? task.Command : task.Path)));
         menu.Items.Add(MenuItem(Loc.Get("Tasks_CopyPath"), "\uE8C8", (_, _) => ProcessActions.CopyText(task.Path)));
+        menu.Items.Add(new MenuFlyoutSeparator());
+        menu.Items.Add(MenuItem(Loc.Get("Tasks_Delete"), "\uE74D", (_, _) => _ = DeleteTaskAsync(task)));
         return menu;
     }
 
@@ -550,6 +564,11 @@ public sealed partial class StartupPage : Page
     {
         if (activeSection == StartupSection && SelectedStartup is { } app) _ = SetStartupEnabledAsync(app, !app.Enabled);
         else if (activeSection == TasksSection && SelectedTask is { } task) _ = SetTaskEnabledAsync(task, !task.Enabled);
+    }
+
+    private void Delete_Click(object sender, RoutedEventArgs e)
+    {
+        if (activeSection == TasksSection && SelectedTask is { } task) _ = DeleteTaskAsync(task);
     }
 
     private void PermAlways_Click(object sender, RoutedEventArgs e)
@@ -680,5 +699,53 @@ public sealed partial class StartupPage : Page
 
         await ReloadTasksAsync();
         if (error is not null) await Dialogs.ShowAsync(XamlRoot, Loc.F("Tasks_NotChanged", task.Name), error);
+    }
+
+    private async Task DeleteTaskAsync(ScheduledTaskEntry task)
+    {
+        string message = Loc.F("Tasks_DeleteText", task.Path);
+        if (task.IsWindowsTask)
+        {
+            message += Environment.NewLine + Environment.NewLine + Loc.Get("Tasks_DeleteWindowsWarning");
+        }
+        if (!await Dialogs.ConfirmAsync(XamlRoot, Loc.F("Tasks_DeleteTitle", task.Name), message, Loc.Get("Tasks_Delete")))
+        {
+            return;
+        }
+
+        string? error = null;
+        bool tryDirect = FirewallRules.IsElevated || !task.RequiresElevation;
+        bool needsElevation = !tryDirect;
+
+        if (tryDirect)
+        {
+            try
+            {
+                await Task.Run(() => ScheduledTasks.Delete(task.Path));
+            }
+            catch (UnauthorizedAccessException ex)
+            {
+                if (!FirewallRules.IsElevated) needsElevation = true;
+                else error = ex.Message;
+            }
+            catch (Exception ex) when (ex is System.Runtime.InteropServices.COMException or IOException or ArgumentException)
+            {
+                error = ex.Message;
+            }
+        }
+
+        if (needsElevation)
+        {
+            error = await ElevatedHelper.RunAsync(
+                [Program.TaskDeleteArgument, task.Path],
+                withResultFile: true);
+        }
+
+        if (error is null && string.Equals(selectedTaskKey, task.Key, StringComparison.OrdinalIgnoreCase))
+        {
+            selectedTaskKey = null;
+        }
+        await ReloadTasksAsync();
+        if (error is not null) await Dialogs.ShowAsync(XamlRoot, Loc.F("Tasks_NotDeleted", task.Name), error);
     }
 }

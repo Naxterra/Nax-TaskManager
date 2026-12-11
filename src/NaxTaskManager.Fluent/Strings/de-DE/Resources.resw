@@ -1035,4 +1035,12 @@ Erstmals {2}, zuletzt {3}</value></data>
   <data name="Tasks_NextRun" xml:space="preserve"><value>Nächste Ausführung: {0}</value></data>
   <data name="Tasks_CopyPath" xml:space="preserve"><value>Aufgabenpfad kopieren</value></data>
   <data name="Tasks_NotChanged" xml:space="preserve"><value>Geplante Aufgabe „{0}“ wurde nicht geändert</value></data>
+  <data name="Tasks_DeleteButton.Label" xml:space="preserve"><value>Löschen</value></data>
+  <data name="Tasks_Delete" xml:space="preserve"><value>Löschen</value></data>
+  <data name="Tasks_DeleteTitle" xml:space="preserve"><value>Geplante Aufgabe „{0}“ löschen?</value></data>
+  <data name="Tasks_DeleteText" xml:space="preserve"><value>Aufgabenpfad: {0}
+
+Dadurch wird die Aufgabe dauerhaft aus der Windows-Aufgabenplanung entfernt. Dieser Vorgang kann nicht rückgängig gemacht werden.</value></data>
+  <data name="Tasks_DeleteWindowsWarning" xml:space="preserve"><value>Dies ist eine Windows-Systemaufgabe. Das Löschen kann die Systemwartung oder Windows-Funktionen beeinträchtigen.</value></data>
+  <data name="Tasks_NotDeleted" xml:space="preserve"><value>Geplante Aufgabe „{0}“ wurde nicht gelöscht</value></data>
 </root>

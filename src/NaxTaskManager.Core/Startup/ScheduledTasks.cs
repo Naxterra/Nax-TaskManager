@@ -51,8 +51,8 @@ public sealed record ScheduledTaskEntry(
 }
 
 /// <summary>
-/// Reads and toggles Windows Task Scheduler 2.0 tasks directly through the native Schedule.Service COM API.
-/// Only toggles the task's Enabled flag and never modifies actions, triggers or security descriptors.
+/// Reads, toggles, and deletes Windows Task Scheduler 2.0 tasks directly through the native Schedule.Service COM API.
+/// Toggling only changes the task's Enabled flag and never modifies actions, triggers or security descriptors.
 /// </summary>
 public static class ScheduledTasks
 {
@@ -106,6 +106,32 @@ public static class ScheduledTasks
         finally
         {
             ReleaseCom(task);
+            ReleaseCom(folder);
+            ReleaseCom(service);
+        }
+    }
+
+    public static void Delete(string taskPath)
+    {
+        if (!TrySplitTaskPath(taskPath, out string folderPath, out string taskName))
+        {
+            throw new ArgumentException("Invalid scheduled task path.", nameof(taskPath));
+        }
+
+        ITaskService? service = null;
+        ITaskFolder? folder = null;
+        try
+        {
+            service = Connect();
+            folder = service.GetFolder(folderPath);
+            folder.DeleteTask(taskName, 0);
+        }
+        catch (COMException ex) when (ex.HResult == unchecked((int)0x80070005))
+        {
+            throw new UnauthorizedAccessException("Administrator rights are required to delete this scheduled task.", ex);
+        }
+        finally
+        {
             ReleaseCom(folder);
             ReleaseCom(service);
         }
