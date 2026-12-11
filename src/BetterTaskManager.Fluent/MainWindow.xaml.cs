@@ -145,6 +145,11 @@ public sealed partial class MainWindow : Window
             App.Settings.PerformanceSection = PerformancePage.MemorySection;
             startPage = "Performance";
         }
+        else if (startPage is StartupPage.BackgroundSection or StartupPage.TasksSection)
+        {
+            App.Settings.StartupSection = startPage;
+            startPage = "Startup";
+        }
         // The settings entry only exists once the NavigationView template has loaded.
         if (startPage == "Settings") Navigation.Loaded += (_, _) => Navigation.SelectedItem = Navigation.SettingsItem;
         else if (!TryNavigate(startPage))
@@ -196,6 +201,12 @@ public sealed partial class MainWindow : Window
             if (ContentFrame.Content is PerformancePage page) page.ShowSection(tag);
             return;
         }
+        if (tag is StartupPage.BackgroundSection or StartupPage.TasksSection)
+        {
+            Navigate("Startup", search);
+            if (ContentFrame.Content is StartupPage page) page.ShowSection(tag);
+            return;
+        }
         Navigate(tag, search);
     }
 
@@ -204,6 +215,13 @@ public sealed partial class MainWindow : Window
     {
         Navigate("Rules");
         if (ContentFrame.Content is RulesPage page) page.ShowApp(path);
+    }
+
+    /// <summary>Opens the Startup page on the Background apps tab, optionally focusing one packaged app.</summary>
+    public void ShowBackgroundApps(string? packageFamily = null)
+    {
+        Navigate("Startup", "");
+        if (ContentFrame.Content is StartupPage page) page.ShowSection(StartupPage.BackgroundSection, packageFamily);
     }
 
     /// <summary>Opens the blocked log on the Rules page.</summary>

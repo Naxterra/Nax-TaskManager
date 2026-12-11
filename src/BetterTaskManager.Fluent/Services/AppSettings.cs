@@ -37,6 +37,14 @@ public sealed class AppSettings
     public bool DiskFilesSortDescending { get; set; } = true;
     public string StartupSortColumn { get; set; } = "Name";
     public bool StartupSortDescending { get; set; }
+    /// <summary>Startup page section: Startup, Background or Tasks.</summary>
+    public string StartupSection { get; set; } = "Startup";
+    public string BackgroundSortColumn { get; set; } = "Name";
+    public bool BackgroundSortDescending { get; set; }
+    public bool ShowSystemBackgroundApps { get; set; }
+    public string TasksSortColumn { get; set; } = "Name";
+    public bool TasksSortDescending { get; set; }
+    public bool ShowWindowsScheduledTasks { get; set; }
     /// <summary>Processes page: false shows the grouped "by app" layout, true the flat "all processes" layout.</summary>
     public bool ProcessFlatView { get; set; }
     /// <summary>The details card on the right of the Processes and Network pages.</summary>
@@ -93,6 +101,9 @@ public sealed class AppSettings
         settings.DiskSortColumn ??= "Total";
         settings.DiskFilesSortColumn ??= "Total";
         settings.StartupSortColumn ??= "Name";
+        settings.StartupSection ??= "Startup";
+        settings.BackgroundSortColumn ??= "Name";
+        settings.TasksSortColumn ??= "Name";
         return settings;
     }
 

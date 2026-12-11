@@ -176,7 +176,7 @@
                             <TextBlock Text="{x:Bind ViewModel.GpuMemoryHeader, Mode=OneWay}" HorizontalAlignment="Right" FontSize="16" Foreground="{ThemeResource TextFillColorPrimaryBrush}" />
                             <StackPanel Orientation="Horizontal" Spacing="4" HorizontalAlignment="Right">
                                 <FontIcon x:Name="SortGpuMemory" FontSize="9" Glyph="&#xE70D;" VerticalAlignment="Center" Visibility="Collapsed" />
-                                <TextBlock x:Uid="Memory_GpuMemoryColumn" Text="GPU system RAM" />
+                                <TextBlock x:Uid="Memory_GpuMemoryColumn" Text="GPU VRAM" />
                             </StackPanel>
                         </StackPanel>
                     </Button>
@@ -426,7 +426,7 @@
                     <Button x:Uid="Memory_HeaderGpuMemory" x:Name="FlatGpuMemoryHeader" Grid.Column="{x:Bind FlatViewModel.Layout.GpuMemoryColumn, Mode=OneWay}" Tag="GpuMemory" Style="{StaticResource ColumnHeaderButtonStyle}" Click="FlatHeader_Click">
                         <StackPanel Orientation="Horizontal" Spacing="5" HorizontalAlignment="Right" VerticalAlignment="Center">
                             <FontIcon x:Name="FlatSortGpuMemory" FontSize="9" Glyph="&#xE70D;" VerticalAlignment="Center" Visibility="Collapsed" />
-                            <TextBlock x:Uid="Memory_GpuMemoryColumn" Text="GPU system RAM" VerticalAlignment="Center" />
+                            <TextBlock x:Uid="Memory_GpuMemoryColumn" Text="GPU VRAM" VerticalAlignment="Center" />
                         </StackPanel>
                     </Button>
                     <Button x:Uid="DetailsPage_24" Grid.Column="{x:Bind FlatViewModel.Layout.GpuColumn, Mode=OneWay}" Tag="Gpu" Style="{StaticResource ColumnHeaderButtonStyle}" AutomationProperties.Name="Sort by GPU" Click="FlatHeader_Click">

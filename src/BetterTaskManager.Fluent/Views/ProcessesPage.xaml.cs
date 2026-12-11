@@ -1,5 +1,6 @@
 using BetterTaskManager.Core.Monitoring;
 using BetterTaskManager.Core.Native;
+using BetterTaskManager.Core.Startup;
 using BetterTaskManager.Fluent.Controls;
 using BetterTaskManager.Fluent.Services;
 using BetterTaskManager.Fluent.ViewModels;
@@ -220,7 +221,6 @@ public sealed partial class ProcessesPage : Page
             Details.Fact(Loc.Get("Details_VmOwner"), vmOwner);
         var usage = ProcessMemoryUsage.Sum(members);
         Details.Fact(Loc.Get("Memory_CommitLabel"), Format.Memory(usage.Committed));
-        Details.Fact(Loc.Get("Memory_GpuLabel"), usage.GpuShared is { } gpuRam ? Format.Memory(gpuRam) : "–");
         Details.Fact(Loc.Get("Memory_VramLabel"), usage.GpuDedicated is { } vram ? Format.Memory(vram) : "–");
         if (target.Processes.Count > 1) Details.Fact("PID", string.Join(", ", target.Processes.Take(6).Select(process => process.Pid)) + (target.Processes.Count > 6 ? ", …" : ""));
         else Details.Fact("PID", target.Processes[0].Pid.ToString(System.Globalization.CultureInfo.CurrentCulture));
@@ -247,7 +247,6 @@ public sealed partial class ProcessesPage : Page
         MonitorHost monitor = App.Monitor;
         CpuTile.Update(Format.WholePercent(system.CpuPercent), Loc.F("Tile_Processes", Format.Count(system.ProcessCount)), monitor.CpuHistory, 100);
         string memoryDetail = Loc.F("Tile_MemoryDetail", Format.Gigabytes(system.Memory.InUse), Format.Gigabytes(system.Memory.Total));
-        if (system.GpuSharedMemory is { } gpuRam) memoryDetail += " · " + Loc.F("Memory_GpuSummary", Format.Memory(gpuRam));
         MemoryTile.Update(Format.WholePercent(system.Memory.LoadPercent), memoryDetail, monitor.MemoryHistory, 100);
         double read = system.Disks.Sum(disk => disk.ReadPerSecond), write = system.Disks.Sum(disk => disk.WritePerSecond);
         double diskMax = Math.Max(Math.Max(monitor.DiskReadHistory.Max(), monitor.DiskWriteHistory.Max()), 1048576);
@@ -257,7 +256,12 @@ public sealed partial class ProcessesPage : Page
         bool gpu = system.GpuAvailable;
         GpuTile.Visibility = gpu ? Visibility.Visible : Visibility.Collapsed;
         GpuTileColumn.Width = gpu ? new GridLength(1, GridUnitType.Star) : new GridLength(0);
-        if (gpu) GpuTile.Update(Format.WholePercent(system.GpuPercent), Loc.F("Tile_PeakDetail", Format.WholePercent(monitor.GpuHistory.Max())), monitor.GpuHistory, 100);
+        if (gpu)
+        {
+            string gpuDetail = Loc.F("Tile_PeakDetail", Format.WholePercent(monitor.GpuHistory.Max()));
+            if (system.GpuDedicatedMemory is { } vram) gpuDetail += " · " + Loc.F("Memory_GpuSummary", Format.Memory(vram));
+            GpuTile.Update(Format.WholePercent(system.GpuPercent), gpuDetail, monitor.GpuHistory, 100);
+        }
     }
 
     private void UpdateSummary()
@@ -530,7 +534,68 @@ public sealed partial class ProcessesPage : Page
         menu.Items.Add(MenuItem(blocked ? Loc.Get("Firewall_Allow") : Loc.Get("Firewall_Block"), FirewallGlyph,
             (_, _) => _ = ToggleFirewallAsync(target.Path), hasPath));
         menu.Items.Add(MenuItem(Loc.Get("Rules_Menu"), "", (_, _) => App.Window.ShowRules(target.Path), hasPath));
+        if (FindPackageFamily(target.Processes) is { } packageFamily)
+        {
+            menu.Items.Add(BuildBackgroundPermissionSubMenu(target.Name, packageFamily));
+        }
         return menu;
+    }
+
+    private static string? FindPackageFamily(IReadOnlyList<(int Pid, long CreateTime)> processes)
+    {
+        foreach ((int pid, _) in processes)
+        {
+            string? family = BackgroundApps.TryGetPackageFamilyForProcess(pid);
+            if (!string.IsNullOrEmpty(family)) return family;
+        }
+        return null;
+    }
+
+    private MenuFlyoutSubItem BuildBackgroundPermissionSubMenu(string appName, string packageFamily)
+    {
+        (BackgroundAppPermission permission, BackgroundPolicyLock policyLock) = BackgroundApps.GetState(packageFamily);
+        BackgroundAppPermission effective = policyLock switch
+        {
+            BackgroundPolicyLock.ForcedAllow => BackgroundAppPermission.Always,
+            BackgroundPolicyLock.ForcedDeny => BackgroundAppPermission.Never,
+            BackgroundPolicyLock.GlobalUserDisabled => BackgroundAppPermission.Never,
+            _ => permission
+        };
+        bool editable = policyLock == BackgroundPolicyLock.None;
+
+        var sub = new MenuFlyoutSubItem
+        {
+            Text = Loc.Get("BgApps_Menu"),
+            Icon = new FontIcon { Glyph = "\uE7B5" }
+        };
+        sub.Items.Add(BackgroundChoiceItem(Loc.Get("BgApps_Always"), effective == BackgroundAppPermission.Always, editable,
+            () => SetProcessBackgroundPermissionAsync(appName, packageFamily, BackgroundAppPermission.Always)));
+        sub.Items.Add(BackgroundChoiceItem(Loc.Get("BgApps_PowerOptimized"), effective == BackgroundAppPermission.PowerOptimized, editable,
+            () => SetProcessBackgroundPermissionAsync(appName, packageFamily, BackgroundAppPermission.PowerOptimized)));
+        sub.Items.Add(BackgroundChoiceItem(Loc.Get("BgApps_Never"), effective == BackgroundAppPermission.Never, editable,
+            () => SetProcessBackgroundPermissionAsync(appName, packageFamily, BackgroundAppPermission.Never)));
+        sub.Items.Add(new MenuFlyoutSeparator());
+        sub.Items.Add(MenuItem(Loc.Get("BgApps_OpenInStartup"), "\uE8A7", (_, _) => App.Window.ShowBackgroundApps(packageFamily)));
+        return sub;
+    }
+
+    private static ToggleMenuFlyoutItem BackgroundChoiceItem(string text, bool isChecked, bool enabled, Func<Task> action)
+    {
+        var item = new ToggleMenuFlyoutItem { Text = text, IsChecked = isChecked, IsEnabled = enabled };
+        item.Click += (_, _) => _ = action();
+        return item;
+    }
+
+    private async Task SetProcessBackgroundPermissionAsync(string appName, string packageFamily, BackgroundAppPermission permission)
+    {
+        try
+        {
+            await Task.Run(() => BackgroundApps.SetPermission(packageFamily, permission));
+        }
+        catch (Exception ex) when (ex is UnauthorizedAccessException or System.Security.SecurityException or IOException or ArgumentException)
+        {
+            await ShowMessageAsync(Loc.F("BgApps_NotChanged", appName), ex.Message);
+        }
     }
 
     private static MenuFlyoutItem MenuItem(string text, string glyph, RoutedEventHandler click, bool enabled = true)

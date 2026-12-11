@@ -968,22 +968,71 @@ Erstmals {2}, zuletzt {3}</value></data>
   <data name="Memory_PrivateLabel" xml:space="preserve"><value>Privater RAM</value></data>
   <data name="Memory_CommitLabel" xml:space="preserve"><value>Zugesichert</value></data>
   <data name="Memory_GpuLabel" xml:space="preserve"><value>GPU-System-RAM</value></data>
-  <data name="Memory_VramLabel" xml:space="preserve"><value>Dedizierter GPU-Speicher</value></data>
+  <data name="Memory_VramLabel" xml:space="preserve"><value>GPU VRAM</value></data>
   <data name="Memory_CommitColumn.Text" xml:space="preserve"><value>Zugesichert</value></data>
-  <data name="Memory_GpuMemoryColumn.Text" xml:space="preserve"><value>GPU-System-RAM</value></data>
+  <data name="Memory_GpuMemoryColumn.Text" xml:space="preserve"><value>GPU VRAM</value></data>
   <data name="Memory_HeaderCommit.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Nach zugesichertem Speicher sortieren</value></data>
-  <data name="Memory_HeaderGpuMemory.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Nach GPU-System-RAM sortieren</value></data>
+  <data name="Memory_HeaderGpuMemory.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Nach GPU VRAM sortieren</value></data>
   <data name="Memory_CommitTooltip" xml:space="preserve"><value>Privater zugesicherter Speicher des Prozesses. Er kann im RAM oder in der Auslagerungsdatei liegen und ist keine Angabe zur physischen RAM-Nutzung. Nicht zu den anderen Speicherspalten addieren.</value></data>
-  <data name="Memory_GpuTooltip" xml:space="preserve"><value>Von der GPU verwalteter System-RAM, getrennt vom dedizierten VRAM. Prozesszuweisungen können sich mit anderen Speicherwerten und Prozessen überschneiden; diese Spalten oder Zeilen nicht zur gesamten RAM-Nutzung addieren. Ein Strich bedeutet nicht verfügbar.</value></data>
-  <data name="Memory_GpuSummary" xml:space="preserve"><value>GPU-RAM: {0}</value></data>
-  <data name="Memory_GpuAccounting" xml:space="preserve"><value>GPU-System-RAM: {0}. Er ist Teil der RAM-Nutzung und wird getrennt angezeigt, da er sich mit den obigen Kategorien überschneiden kann. Der Wert stammt aus den Adapter-Gesamtwerten, nicht aus der Summe der Prozesszuweisungen.</value></data>
-  <data name="Memory_GpuMissing" xml:space="preserve"><value>Die GPU-System-RAM-Nutzung ist nicht verfügbar.</value></data>
-  <data name="Memory_AppUsage" xml:space="preserve"><value>RAM {0} · GPU-RAM {1}</value></data>
-  <data name="ProcessesPage_12.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Privater physischer RAM dieses Prozesses (privater Arbeitssatz). Von der GPU verwalteter RAM wird getrennt angezeigt; der System-Gesamtwert umfasst außerdem Windows, Treiber und gemeinsame Seiten.</value></data>
-  <data name="DetailsPage_18.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Privater physischer RAM dieses Prozesses (privater Arbeitssatz). Von der GPU verwalteter RAM wird getrennt angezeigt; der System-Gesamtwert umfasst außerdem Windows, Treiber und gemeinsame Seiten.</value></data>
+  <data name="Memory_GpuTooltip" xml:space="preserve"><value>Dedizierter Videospeicher (VRAM) auf der GPU. Prozesszuweisungen können sich bei geteilten Oberflächen (wie dem Desktopfenster-Manager) überschneiden; der Gesamtwert in der Kopfzeile stammt vom GPU-Adapter, nicht aus der Summe der Prozesse. Ein Strich bedeutet nicht verfügbar.</value></data>
+  <data name="Memory_GpuSummary" xml:space="preserve"><value>VRAM: {0}</value></data>
+  <data name="Memory_GpuAccounting" xml:space="preserve"><value>Dedizierter GPU-VRAM: {0}. Dieser liegt getrennt vom Arbeitsspeicher auf der Grafikkarte und stammt aus den Adapter-Gesamtwerten, nicht aus der Summe der Prozesszuweisungen.</value></data>
+  <data name="Memory_GpuMissing" xml:space="preserve"><value>Die dedizierte GPU-VRAM-Nutzung ist nicht verfügbar.</value></data>
+  <data name="Memory_AppUsage" xml:space="preserve"><value>RAM {0} · VRAM {1}</value></data>
+  <data name="ProcessesPage_12.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Privater physischer RAM dieses Prozesses (privater Arbeitssatz). Dedizierter GPU-VRAM wird getrennt angezeigt; der System-Gesamtwert umfasst außerdem Windows, Treiber und gemeinsame Seiten.</value></data>
+  <data name="DetailsPage_18.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Privater physischer RAM dieses Prozesses (privater Arbeitssatz). Dedizierter GPU-VRAM wird getrennt angezeigt; der System-Gesamtwert umfasst außerdem Windows, Treiber und gemeinsame Seiten.</value></data>
   <data name="Details_VmOwner" xml:space="preserve"><value>VM-Besitzer</value></data>
   <data name="Design_OverviewNav.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Übersicht (Strg+0)</value></data>
   <data name="HistoryService_ProtectedFolderRequired" xml:space="preserve"><value>Installieren Sie Nax-TaskManager für alle Benutzer (Programme), um den Verlaufsdienst einzuschalten. Eine Benutzerinstallation kann keinen Systemdienst installieren.</value></data>
   <data name="Rules_BlockedWithoutHelpers" xml:space="preserve"><value>Die Sperre des Programms selbst wurde geändert, seine Hilfsprogramme jedoch nicht, weil die gespeicherten Regeln nicht gelesen werden konnten ({0}). Setzen Sie die Regeln auf der Seite Regeln zurück.</value></data>
   <data name="RulesPage_PickPathMissing" xml:space="preserve"><value>Diese Datei wurde nicht gefunden. Geben Sie den vollständigen Pfad zu einer vorhandenen Programmdatei ein.</value></data>
+  <data name="Startup_TabStartupCount" xml:space="preserve"><value>Autostart ({0})</value></data>
+  <data name="Startup_TabBackgroundCount" xml:space="preserve"><value>Hintergrund-Apps ({0})</value></data>
+  <data name="Startup_TabTasksCount" xml:space="preserve"><value>Geplante Aufgaben ({0})</value></data>
+  <data name="BgApps_ShowSystem.Content" xml:space="preserve"><value>System-Apps anzeigen</value></data>
+  <data name="BgApps_SortPermission.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Nach Hintergrundberechtigung sortieren</value></data>
+  <data name="BgApps_ColPermission.Text" xml:space="preserve"><value>Hintergrund</value></data>
+  <data name="BgApps_SortCapabilities.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Nach Aktivierung sortieren</value></data>
+  <data name="BgApps_ColCapabilities.Text" xml:space="preserve"><value>Aktivierung</value></data>
+  <data name="BgApps_ColPackage.Text" xml:space="preserve"><value>Paket</value></data>
+  <data name="BgApps_Summary" xml:space="preserve"><value>{0} immer · {1} energieoptimiert · {2} nie</value></data>
+  <data name="BgApps_GlobalDisabledNote" xml:space="preserve"><value>In den Windows-Benutzereinstellungen global deaktiviert</value></data>
+  <data name="BgApps_Always" xml:space="preserve"><value>Immer</value></data>
+  <data name="BgApps_PowerOptimized" xml:space="preserve"><value>Energieoptimiert</value></data>
+  <data name="BgApps_Never" xml:space="preserve"><value>Nie</value></data>
+  <data name="BgApps_PolicyForcedAllow" xml:space="preserve"><value>Durch die Windows-AppPrivacy-Richtlinie erzwungen erlaubt.</value></data>
+  <data name="BgApps_PolicyForcedDeny" xml:space="preserve"><value>Durch die Windows-AppPrivacy-Richtlinie erzwungen gesperrt.</value></data>
+  <data name="BgApps_PolicyGlobalDisabled" xml:space="preserve"><value>Hintergrund-Apps sind für diesen Windows-Benutzer global deaktiviert.</value></data>
+  <data name="BgApps_CapBgAndCom" xml:space="preserve"><value>Hintergrundaufgabe, Push / COM</value></data>
+  <data name="BgApps_CapBackground" xml:space="preserve"><value>Hintergrundaufgabe</value></data>
+  <data name="BgApps_CapCom" xml:space="preserve"><value>Push- / COM-Server</value></data>
+  <data name="BgApps_CapRegistered" xml:space="preserve"><value>Registriert</value></data>
+  <data name="BgApps_SetPermission" xml:space="preserve"><value>Hintergrundberechtigung</value></data>
+  <data name="BgApps_CopyPackage" xml:space="preserve"><value>Paketnamen kopieren</value></data>
+  <data name="BgApps_NotChanged" xml:space="preserve"><value>Hintergrundberechtigung für „{0}“ wurde nicht geändert</value></data>
+  <data name="BgApps_Menu" xml:space="preserve"><value>Hintergrundberechtigung</value></data>
+  <data name="BgApps_OpenInStartup" xml:space="preserve"><value>Hintergrund-Apps verwalten...</value></data>
+  <data name="Tasks_ShowWindows.Content" xml:space="preserve"><value>Windows-Aufgaben anzeigen</value></data>
+  <data name="Tasks_SortTriggers.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Nach Auslöser sortieren</value></data>
+  <data name="Tasks_ColTriggers.Text" xml:space="preserve"><value>Auslöser</value></data>
+  <data name="Tasks_SortFolder.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Nach Ordner sortieren</value></data>
+  <data name="Tasks_ColFolder.Text" xml:space="preserve"><value>Ordner</value></data>
+  <data name="Tasks_Summary" xml:space="preserve"><value>{0} aktiviert · {1} deaktiviert</value></data>
+  <data name="Tasks_Running" xml:space="preserve"><value>Wird ausgeführt</value></data>
+  <data name="Tasks_TriggerManual" xml:space="preserve"><value>Manuell / Bei Bedarf</value></data>
+  <data name="Tasks_TriggerLogon" xml:space="preserve"><value>Bei Anmeldung</value></data>
+  <data name="Tasks_TriggerBoot" xml:space="preserve"><value>Beim Systemstart</value></data>
+  <data name="Tasks_TriggerDaily" xml:space="preserve"><value>Täglich</value></data>
+  <data name="Tasks_TriggerWeekly" xml:space="preserve"><value>Wöchentlich</value></data>
+  <data name="Tasks_TriggerMonthly" xml:space="preserve"><value>Monatlich</value></data>
+  <data name="Tasks_TriggerSchedule" xml:space="preserve"><value>Nach Zeitplan</value></data>
+  <data name="Tasks_TriggerIdle" xml:space="preserve"><value>Bei Leerlauf</value></data>
+  <data name="Tasks_TriggerEvent" xml:space="preserve"><value>Bei Ereignis</value></data>
+  <data name="Tasks_TriggerRegistration" xml:space="preserve"><value>Bei Registrierung</value></data>
+  <data name="Tasks_TriggerSession" xml:space="preserve"><value>Bei Sitzungswechsel</value></data>
+  <data name="Tasks_TriggerOther" xml:space="preserve"><value>Benutzerdefiniert</value></data>
+  <data name="Tasks_LastRun" xml:space="preserve"><value>Letzte Ausführung: {0}</value></data>
+  <data name="Tasks_NextRun" xml:space="preserve"><value>Nächste Ausführung: {0}</value></data>
+  <data name="Tasks_CopyPath" xml:space="preserve"><value>Aufgabenpfad kopieren</value></data>
+  <data name="Tasks_NotChanged" xml:space="preserve"><value>Geplante Aufgabe „{0}“ wurde nicht geändert</value></data>
 </root>

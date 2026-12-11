@@ -115,7 +115,7 @@ public static class ProcessTree
             group.Gpu = Math.Min(group.Gpu, 100);
             var memory = ProcessMemoryUsage.Sum(group.Members);
             group.Commit = memory.Committed;
-            group.GpuMemory = memory.GpuShared;
+            group.GpuMemory = memory.GpuDedicated;
 
             if (query.Length == 0 || Matches(group.Name, query) || Matches(group.Members[0].Path, query) || Matches(group.Members[0].Company, query))
             {
@@ -164,7 +164,7 @@ public static class ProcessTree
                 rows.Add(new ProcessRowData(RowKind.Child, $"{group.Key}|{child.Pid}|{child.CreateTime}", ChildName(child),
                     "PID " + child.Pid, child.Path, child.Company, new[] { child.Key },
                     child.CpuPercent, child.CpuSampled, child.PrivateWorkingSet, io(child), child.NetworkBytesPerSecond, child.ConnectionCount,
-                    false, false, group.IsApp, child.Efficiency, child.Suspended, child.GpuPercent, child.GpuEngine, child.CommitCharge, child.GpuSharedMemory, child.IsCritical));
+                    false, false, group.IsApp, child.Efficiency, child.Suspended, child.GpuPercent, child.GpuEngine, child.CommitCharge, child.GpuDedicatedMemory, child.IsCritical));
             }
         }
     }
@@ -196,7 +196,7 @@ public static class ProcessTree
             SortCpu => child => child.CpuPercent,
             SortMemory => child => child.PrivateWorkingSet,
             SortCommit => child => child.CommitCharge,
-            SortGpuMemory => child => child.GpuSharedMemory ?? -1,
+            SortGpuMemory => child => child.GpuDedicatedMemory ?? -1,
             SortIo => child => io(child),
             SortNetwork => child => child.ConnectionCount,
             SortBandwidth => child => child.NetworkBytesPerSecond,

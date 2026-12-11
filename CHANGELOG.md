@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.0.0-alpha.51 - 2026-12-11
+
+- **Background apps and Scheduled tasks management.** Expanded the Startup apps page with dedicated Background apps and Scheduled tasks tabs. Packaged Microsoft Store and MSIX apps can now be set to Always, Power optimized, or Never directly from Startup apps or from the Processes right-click menu while respecting Windows AppPrivacy policy locks and global user settings. Scheduled tasks are read through the native Task Scheduler COM API, filter out Windows OS folders by default, and toggle Enabled with elevated helper support for privileged tasks.
+- **Dedicated GPU VRAM display.** Switched the Processes page GPU memory column, header total, GPU tile subtitle, Process details pane, and Performance memory summaries from shared GPU system RAM to dedicated GPU VRAM with consistent missing-counter propagation.
+
 ## 2.0.0-alpha.50 - 2026-11-21
 
 - **Committed memory, GPU system RAM, and VM owner labels.** Added Committed and GPU system RAM columns and detail facts to the Processes page, independent adapter-level GPU RAM accounting on the Performance page, and VM owner identification for `vmmem*` processes.

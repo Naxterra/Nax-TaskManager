@@ -96,7 +96,7 @@ public sealed class ProcessSlot : RowSlot
         slot.CpuText = row.CpuSampled ? Format.Percent(row.Cpu) : "…";
         slot.MemoryText = Format.Memory(row.Memory);
         slot.CommitText = Format.Memory(row.Commit);
-        slot.GpuMemoryText = row.GpuMemory is { } shared ? Format.Memory(shared) : "–";
+        slot.GpuMemoryText = row.GpuMemory is { } vram ? Format.Memory(vram) : "–";
         // Real disk rates are mostly KB/s; one decimal of MB/s would show them all as 0.0.
         slot.IoText = context.RealDisk ? Format.ByteRate(row.Io) : Format.Rate(row.Io);
         slot.NetworkText = row.Connections == 0 ? "–" : Format.Count(row.Connections);

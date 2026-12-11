@@ -15,6 +15,8 @@ public static class Program
     private const string TestInstanceArgument = "--test-instance";
     internal const string StartupEnableArgument = "--startup-enable";
     internal const string StartupDisableArgument = "--startup-disable";
+    internal const string TaskEnableArgument = "--task-enable";
+    internal const string TaskDisableArgument = "--task-disable";
     internal const string ReplaceTaskManagerOnArgument = "--replace-taskmanager-on";
     internal const string ReplaceTaskManagerOffArgument = "--replace-taskmanager-off";
     internal const string UninstallCleanupArgument = "--uninstall-cleanup";
@@ -165,6 +167,26 @@ public static class Program
             }
             catch (Exception ex) when (ex is UnauthorizedAccessException or System.Security.SecurityException or IOException or ArgumentException)
             {
+                return 1;
+            }
+        }
+
+        // Elevated helper mode: enable or disable a scheduled task and exit.
+        if (args.Length is 2 or 3 && (args[0] == TaskEnableArgument || args[0] == TaskDisableArgument))
+        {
+            if (!FirewallRules.IsElevated) return 5;
+            try
+            {
+                Core.Startup.ScheduledTasks.SetEnabled(args[1], args[0] == TaskEnableArgument);
+                return 0;
+            }
+            catch (ArgumentException)
+            {
+                return 87;
+            }
+            catch (Exception ex) when (ex is UnauthorizedAccessException or COMException or IOException)
+            {
+                if (args.Length == 3) Core.HelperResultFile.TryWrite(args[2], ex.Message);
                 return 1;
             }
         }

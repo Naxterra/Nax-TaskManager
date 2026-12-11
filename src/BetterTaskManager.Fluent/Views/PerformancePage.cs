@@ -351,13 +351,13 @@ public sealed partial class PerformancePage : Page
             : Loc.F("Memory_ResidualNote", Format.Memory(m.Unattributed));
         availableNote.Text = m.PageListsAvailable ? Loc.F("Memory_AvailableDifference", Format.Memory(Math.Abs(m.AvailableDifference))) : Loc.Get("Memory_PageListsMissing");
         if (!m.ModifiedAvailable) reconciliation.Text += " " + Loc.Get("Memory_ModifiedMissing");
-        gpuMemoryNote.Text = snapshot.System.GpuSharedMemory is { } shared
-            ? Loc.F("Memory_GpuAccounting", Format.Memory(shared)) : Loc.Get("Memory_GpuMissing");
+        gpuMemoryNote.Text = snapshot.System.GpuDedicatedMemory is { } vram
+            ? Loc.F("Memory_GpuAccounting", Format.Memory(vram)) : Loc.Get("Memory_GpuMissing");
         var groups = snapshot.Processes.Where(p => p.Pid > 0).GroupBy(ProcessTree.GroupKey, StringComparer.OrdinalIgnoreCase)
             .Select(g => (Process: g.FirstOrDefault(p => !AppIdentityRules.IsEmbeddedHost(p)) ?? g.First(), Usage: ProcessMemoryUsage.Sum(g), Count: g.Count()))
-            .OrderByDescending(g => Math.Max(g.Usage.Resident, g.Usage.GpuShared ?? 0)).ThenBy(g => g.Process.DisplayName).Take(8);
+            .OrderByDescending(g => Math.Max(g.Usage.Resident, g.Usage.GpuDedicated ?? 0)).ThenBy(g => g.Process.DisplayName).Take(8);
         FillApps(memoryApps, groups.Select(g => (g.Process, g.Count, Loc.F("Memory_AppUsage", Format.Memory(g.Usage.Resident),
-            g.Usage.GpuShared is { } gpu ? Format.Memory(gpu) : "–"))));
+            g.Usage.GpuDedicated is { } gpu ? Format.Memory(gpu) : "–"))));
 
         UpdateKernelPoolTable(m);
     }

@@ -968,22 +968,71 @@ First {2}, last {3}</value></data>
   <data name="Memory_PrivateLabel" xml:space="preserve"><value>Private RAM</value></data>
   <data name="Memory_CommitLabel" xml:space="preserve"><value>Committed</value></data>
   <data name="Memory_GpuLabel" xml:space="preserve"><value>GPU system RAM</value></data>
-  <data name="Memory_VramLabel" xml:space="preserve"><value>Dedicated GPU memory</value></data>
+  <data name="Memory_VramLabel" xml:space="preserve"><value>GPU VRAM</value></data>
   <data name="Memory_CommitColumn.Text" xml:space="preserve"><value>Committed</value></data>
-  <data name="Memory_GpuMemoryColumn.Text" xml:space="preserve"><value>GPU system RAM</value></data>
+  <data name="Memory_GpuMemoryColumn.Text" xml:space="preserve"><value>GPU VRAM</value></data>
   <data name="Memory_HeaderCommit.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Sort by committed memory</value></data>
-  <data name="Memory_HeaderGpuMemory.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Sort by GPU system RAM</value></data>
+  <data name="Memory_HeaderGpuMemory.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Sort by GPU VRAM</value></data>
   <data name="Memory_CommitTooltip" xml:space="preserve"><value>Private committed memory allocated by the process. It can be backed by RAM or the page file; it is not physical RAM usage. Do not add it to the other memory columns.</value></data>
-  <data name="Memory_GpuTooltip" xml:space="preserve"><value>System RAM managed by the GPU, separate from dedicated VRAM. Process allocations can overlap other memory figures and other processes; do not add these columns or rows to derive total RAM usage. A dash means unavailable.</value></data>
-  <data name="Memory_GpuSummary" xml:space="preserve"><value>GPU RAM: {0}</value></data>
-  <data name="Memory_GpuAccounting" xml:space="preserve"><value>GPU system RAM: {0}. This is part of system RAM use, shown separately because it can overlap the categories above. It comes from adapter totals, not the sum of process allocations.</value></data>
-  <data name="Memory_GpuMissing" xml:space="preserve"><value>GPU system-RAM usage is unavailable.</value></data>
-  <data name="Memory_AppUsage" xml:space="preserve"><value>RAM {0} · GPU RAM {1}</value></data>
-  <data name="ProcessesPage_12.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Private resident RAM used only by this process (private working set). GPU-managed RAM is shown separately; the system total also includes Windows, drivers and shared pages.</value></data>
-  <data name="DetailsPage_18.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Private resident RAM used only by this process (private working set). GPU-managed RAM is shown separately; the system total also includes Windows, drivers and shared pages.</value></data>
+  <data name="Memory_GpuTooltip" xml:space="preserve"><value>Dedicated video memory (VRAM) on the GPU. Process allocations can overlap across shared surfaces (such as Desktop Window Manager); the header total comes from the GPU adapter, not the sum of processes. A dash means unavailable.</value></data>
+  <data name="Memory_GpuSummary" xml:space="preserve"><value>VRAM: {0}</value></data>
+  <data name="Memory_GpuAccounting" xml:space="preserve"><value>Dedicated GPU VRAM: {0}. This resides on the graphics card separate from system RAM and comes from adapter totals, not the sum of process allocations.</value></data>
+  <data name="Memory_GpuMissing" xml:space="preserve"><value>Dedicated GPU VRAM usage is unavailable.</value></data>
+  <data name="Memory_AppUsage" xml:space="preserve"><value>RAM {0} · VRAM {1}</value></data>
+  <data name="ProcessesPage_12.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Private resident RAM used only by this process (private working set). Dedicated GPU VRAM is shown separately; the system total also includes Windows, drivers and shared pages.</value></data>
+  <data name="DetailsPage_18.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Private resident RAM used only by this process (private working set). Dedicated GPU VRAM is shown separately; the system total also includes Windows, drivers and shared pages.</value></data>
   <data name="Details_VmOwner" xml:space="preserve"><value>VM owner</value></data>
   <data name="Design_OverviewNav.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Overview (Ctrl+0)</value></data>
   <data name="HistoryService_ProtectedFolderRequired" xml:space="preserve"><value>Install Nax-TaskManager for all users (Program Files) to turn on the History service. A per-user installation cannot install a system service.</value></data>
   <data name="Rules_BlockedWithoutHelpers" xml:space="preserve"><value>The block of the program itself was changed, but its helper programs were not, because the stored rules could not be read ({0}). Reset the rules on the Rules page.</value></data>
   <data name="RulesPage_PickPathMissing" xml:space="preserve"><value>This file could not be found. Enter the full path to an existing program file.</value></data>
+  <data name="Startup_TabStartupCount" xml:space="preserve"><value>Startup apps ({0})</value></data>
+  <data name="Startup_TabBackgroundCount" xml:space="preserve"><value>Background apps ({0})</value></data>
+  <data name="Startup_TabTasksCount" xml:space="preserve"><value>Scheduled tasks ({0})</value></data>
+  <data name="BgApps_ShowSystem.Content" xml:space="preserve"><value>Show system apps</value></data>
+  <data name="BgApps_SortPermission.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Sort by Background permission</value></data>
+  <data name="BgApps_ColPermission.Text" xml:space="preserve"><value>Background</value></data>
+  <data name="BgApps_SortCapabilities.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Sort by Activation</value></data>
+  <data name="BgApps_ColCapabilities.Text" xml:space="preserve"><value>Activation</value></data>
+  <data name="BgApps_ColPackage.Text" xml:space="preserve"><value>Package</value></data>
+  <data name="BgApps_Summary" xml:space="preserve"><value>{0} always · {1} power optimized · {2} never</value></data>
+  <data name="BgApps_GlobalDisabledNote" xml:space="preserve"><value>Disabled globally in Windows user settings</value></data>
+  <data name="BgApps_Always" xml:space="preserve"><value>Always</value></data>
+  <data name="BgApps_PowerOptimized" xml:space="preserve"><value>Power optimized</value></data>
+  <data name="BgApps_Never" xml:space="preserve"><value>Never</value></data>
+  <data name="BgApps_PolicyForcedAllow" xml:space="preserve"><value>Forced allowed by Windows AppPrivacy policy.</value></data>
+  <data name="BgApps_PolicyForcedDeny" xml:space="preserve"><value>Forced disabled by Windows AppPrivacy policy.</value></data>
+  <data name="BgApps_PolicyGlobalDisabled" xml:space="preserve"><value>Background apps are globally disabled for this Windows user.</value></data>
+  <data name="BgApps_CapBgAndCom" xml:space="preserve"><value>Background task, Push / COM</value></data>
+  <data name="BgApps_CapBackground" xml:space="preserve"><value>Background task</value></data>
+  <data name="BgApps_CapCom" xml:space="preserve"><value>Push / COM server</value></data>
+  <data name="BgApps_CapRegistered" xml:space="preserve"><value>Registered</value></data>
+  <data name="BgApps_SetPermission" xml:space="preserve"><value>Background permission</value></data>
+  <data name="BgApps_CopyPackage" xml:space="preserve"><value>Copy package name</value></data>
+  <data name="BgApps_NotChanged" xml:space="preserve"><value>Background permission for "{0}" was not changed</value></data>
+  <data name="BgApps_Menu" xml:space="preserve"><value>Background permission</value></data>
+  <data name="BgApps_OpenInStartup" xml:space="preserve"><value>Manage background apps...</value></data>
+  <data name="Tasks_ShowWindows.Content" xml:space="preserve"><value>Show Windows tasks</value></data>
+  <data name="Tasks_SortTriggers.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Sort by Trigger</value></data>
+  <data name="Tasks_ColTriggers.Text" xml:space="preserve"><value>Trigger</value></data>
+  <data name="Tasks_SortFolder.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Sort by Folder</value></data>
+  <data name="Tasks_ColFolder.Text" xml:space="preserve"><value>Folder</value></data>
+  <data name="Tasks_Summary" xml:space="preserve"><value>{0} enabled · {1} disabled</value></data>
+  <data name="Tasks_Running" xml:space="preserve"><value>Running</value></data>
+  <data name="Tasks_TriggerManual" xml:space="preserve"><value>Manual / On demand</value></data>
+  <data name="Tasks_TriggerLogon" xml:space="preserve"><value>At logon</value></data>
+  <data name="Tasks_TriggerBoot" xml:space="preserve"><value>At startup</value></data>
+  <data name="Tasks_TriggerDaily" xml:space="preserve"><value>Daily</value></data>
+  <data name="Tasks_TriggerWeekly" xml:space="preserve"><value>Weekly</value></data>
+  <data name="Tasks_TriggerMonthly" xml:space="preserve"><value>Monthly</value></data>
+  <data name="Tasks_TriggerSchedule" xml:space="preserve"><value>On schedule</value></data>
+  <data name="Tasks_TriggerIdle" xml:space="preserve"><value>On idle</value></data>
+  <data name="Tasks_TriggerEvent" xml:space="preserve"><value>On event</value></data>
+  <data name="Tasks_TriggerRegistration" xml:space="preserve"><value>On registration</value></data>
+  <data name="Tasks_TriggerSession" xml:space="preserve"><value>On session change</value></data>
+  <data name="Tasks_TriggerOther" xml:space="preserve"><value>Custom</value></data>
+  <data name="Tasks_LastRun" xml:space="preserve"><value>Last run: {0}</value></data>
+  <data name="Tasks_NextRun" xml:space="preserve"><value>Next run: {0}</value></data>
+  <data name="Tasks_CopyPath" xml:space="preserve"><value>Copy task path</value></data>
+  <data name="Tasks_NotChanged" xml:space="preserve"><value>Scheduled task "{0}" was not changed</value></data>
 </root>

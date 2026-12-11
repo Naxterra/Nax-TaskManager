@@ -34,19 +34,20 @@ internal static class GpuMemoryTests
         });
         yield return ("process_memory_groups_keep_ram_commit_and_gpu_separate", "Large GPU and committed allocations remain visible when CPU working sets are small; unknown GPU data propagates through groups.", () =>
         {
-            ProcessSample Process(int pid, long resident, long commit, long? shared) => new()
+            ProcessSample Process(int pid, long resident, long commit, long? shared, long? dedicated = 1L << 30) => new()
             {
                 Pid = pid, ParentPid = 0, ImageName = "Test.exe", CreateTime = 1, Path = @"C:\Apps\Test.exe", Description = "Test", Company = "Test",
-                PrivateWorkingSet = resident, CommitCharge = commit, GpuSharedMemory = shared, GpuDedicatedMemory = 1L << 30
+                PrivateWorkingSet = resident, CommitCharge = commit, GpuSharedMemory = shared, GpuDedicatedMemory = dedicated
             };
-            var first = Process(42, 70L << 20, 32L << 30, 20L << 30);
-            var second = Process(99, 30L << 20, 1L << 30, 2L << 30);
+            var first = Process(42, 70L << 20, 32L << 30, 20L << 30, 8L << 30);
+            var second = Process(99, 30L << 20, 1L << 30, 2L << 30, 1L << 30);
             var usage = ProcessMemoryUsage.Sum([first, second]);
             Check.Equal(100L << 20, usage.Resident);
             Check.Equal(33L << 30, usage.Committed);
             Check.Equal<long?>(22L << 30, usage.GpuShared);
-            Check.Equal<long?>(2L << 30, usage.GpuDedicated);
-            Check.That(ProcessMemoryUsage.Sum([first, Process(100, 0, 0, null)]).GpuShared is null, "partial GPU data looked complete");
+            Check.Equal<long?>(9L << 30, usage.GpuDedicated);
+            Check.That(ProcessMemoryUsage.Sum([first, Process(100, 0, 0, null)]).GpuShared is null, "partial GPU shared data looked complete");
+            Check.That(ProcessMemoryUsage.Sum([first, Process(100, 0, 0, 0, null)]).GpuDedicated is null, "partial GPU dedicated VRAM data looked complete");
         });
         yield return ("new_process_memory_columns_preserve_saved_layout", "New memory measures join an older saved process layout beside private RAM and remain movable and reloadable.", () =>
         {

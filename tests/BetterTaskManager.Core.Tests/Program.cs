@@ -16,6 +16,7 @@ var suites = new (string File, IEnumerable<(string Name, string Scenario, Action
     ("GpuMemoryTests.cs", GpuMemoryTests.All()),
     ("VirtualMachineOwnerTests.cs", VirtualMachineOwnerTests.All()),
     ("AuditRegressionTests.cs", AuditRegressionTests.All()),
+    ("BackgroundAndTasksTests.cs", BackgroundAndTasksTests.All()),
 };
 
 int failures = 0, count = 0;

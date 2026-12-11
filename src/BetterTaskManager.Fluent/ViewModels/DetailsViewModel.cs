@@ -90,7 +90,7 @@ public sealed class DetailsViewModel : ObservableObject
             SortCpu => Order(processes, process => process.CpuPercent, descending),
             SortMemory => Order(processes, process => process.PrivateWorkingSet, descending),
             SortCommit => Order(processes, process => process.CommitCharge, descending),
-            SortGpuMemory => Order(processes, process => process.GpuSharedMemory ?? -1, descending),
+            SortGpuMemory => Order(processes, process => process.GpuDedicatedMemory ?? -1, descending),
             SortGpu => Order(processes, process => process.GpuPercent, descending),
             SortDescription => descending ? processes.OrderByDescending(process => process.Description, text) : processes.OrderBy(process => process.Description, text),
             _ => descending ? processes.OrderByDescending(process => process.ImageName, text) : processes.OrderBy(process => process.ImageName, text)
@@ -160,7 +160,7 @@ public sealed class DetailSlot : RowSlot
         slot.CpuText = process.CpuSampled ? Format.Percent(process.CpuPercent) : "…";
         slot.MemoryText = Format.Memory(process.PrivateWorkingSet);
         slot.CommitText = Format.Memory(process.CommitCharge);
-        slot.GpuMemoryText = process.GpuSharedMemory is { } shared ? Format.Memory(shared) : "–";
+        slot.GpuMemoryText = process.GpuDedicatedMemory is { } dedicated ? Format.Memory(dedicated) : "–";
         slot.GpuText = input.GpuAvailable ? Format.Percent(process.GpuPercent) : "–";
         slot.GpuEngine = process.GpuEngine;
         slot.Gpu.Set(process.GpuPercent, 100);

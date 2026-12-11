@@ -205,6 +205,10 @@ public sealed class ColumnLayout : ObservableObject
     public int QueueColumn => ColumnOf("Queue");
     public int FileColumn => ColumnOf("File");
     public int PriorityColumn => ColumnOf("Priority");
+    public int PermissionColumn => ColumnOf("Permission");
+    public int CapabilitiesColumn => ColumnOf("Capabilities");
+    public int TriggersColumn => ColumnOf("Triggers");
+    public int FolderColumn => ColumnOf("Folder");
 
     /// <summary>
     /// Columns a wide cell may cover (the Network page's per-app summary covers the address columns that app rows

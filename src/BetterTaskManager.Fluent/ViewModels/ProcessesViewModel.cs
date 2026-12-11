@@ -52,7 +52,7 @@ public sealed class ProcessesViewModel : ObservableObject
         CpuHeader = system.CpuSampled ? Format.WholePercent(system.CpuPercent) : "…";
         MemoryHeader = Format.Memory(system.Memory.ProcessPrivate);
         CommitHeader = Format.Memory(system.Memory.CommitTotal);
-        GpuMemoryHeader = system.GpuSharedMemory is { } shared ? Format.Memory(shared) : "–";
+        GpuMemoryHeader = system.GpuDedicatedMemory is { } dedicated ? Format.Memory(dedicated) : "–";
         // Real disk bytes when they are measured (Task Manager's Disk column); else all file and device I/O.
         bool realDisk = system.PerProcessDiskAvailable && system.Disks.Count > 0;
         IoHeader = realDisk ? Format.ByteRate(system.Disks.Sum(disk => disk.ReadPerSecond + disk.WritePerSecond)) : Format.Rate(system.IoBytesPerSecond);

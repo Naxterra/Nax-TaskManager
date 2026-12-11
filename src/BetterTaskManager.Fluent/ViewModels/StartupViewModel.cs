@@ -34,6 +34,7 @@ public sealed class StartupViewModel : ObservableObject
     public ColumnLayout Layout { get; }
     public ObservableCollection<StartupRow> Rows { get; } = new();
     public string Summary { get => summary; private set => Set(ref summary, value); }
+    public int TotalCount => apps.Count;
     public string SortColumn => settings.StartupSortColumn;
     public bool SortDescending => settings.StartupSortDescending;
 
