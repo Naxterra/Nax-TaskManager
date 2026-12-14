@@ -8,7 +8,7 @@ public sealed class GpuMemoryCounters : IDisposable
 {
     private readonly object sync = new();
     private IntPtr query;
-    private readonly IntPtr[] counters = new IntPtr[4];
+    private readonly IntPtr[] counters = new IntPtr[5];
     private IntPtr buffer;
     private uint bufferSize;
 
@@ -19,6 +19,7 @@ public sealed class GpuMemoryCounters : IDisposable
     {
         if (PdhOpenQuery(null, IntPtr.Zero, out query) != 0) { query = IntPtr.Zero; return; }
         string[] paths = [@"\GPU Process Memory(*)\Shared Usage", @"\GPU Process Memory(*)\Dedicated Usage",
+            @"\GPU Process Memory(*)\Local Usage",
             @"\GPU Adapter Memory(*)\Shared Usage", @"\GPU Adapter Memory(*)\Dedicated Usage"];
         for (int i = 0; i < paths.Length; i++)
             if (PdhAddEnglishCounter(query, paths[i], IntPtr.Zero, out counters[i]) != 0) counters[i] = IntPtr.Zero;
@@ -29,7 +30,7 @@ public sealed class GpuMemoryCounters : IDisposable
         lock (sync)
         {
             if (query == IntPtr.Zero || PdhCollectQueryData(query) != 0) return GpuMemorySample.Unavailable;
-            return new(Read(counters[0]), Read(counters[1]), Read(counters[2]), Read(counters[3]));
+            return new(Read(counters[0]), Read(counters[1]), Read(counters[3]), Read(counters[4]), Read(counters[2]));
         }
     }
 

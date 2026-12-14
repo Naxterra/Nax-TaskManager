@@ -13,10 +13,11 @@ public sealed class GpuMemorySample
     public long? DedicatedTotal { get; }
 
     public GpuMemorySample(IReadOnlyDictionary<string, long>? processShared, IReadOnlyDictionary<string, long>? processDedicated,
-        IReadOnlyDictionary<string, long>? adapterShared, IReadOnlyDictionary<string, long>? adapterDedicated)
+        IReadOnlyDictionary<string, long>? adapterShared, IReadOnlyDictionary<string, long>? adapterDedicated,
+        IReadOnlyDictionary<string, long>? processLocal = null)
     {
         shared = GroupProcesses(processShared);
-        dedicated = GroupProcesses(processDedicated);
+        dedicated = GroupDedicatedProcesses(processDedicated, processLocal);
         SharedTotal = Total(adapterShared);
         DedicatedTotal = Total(adapterDedicated);
     }
@@ -32,12 +33,40 @@ public sealed class GpuMemorySample
         var result = new Dictionary<int, long>();
         foreach (var (instance, bytes) in values)
         {
-            int end = instance.IndexOf("_luid_", StringComparison.Ordinal);
-            if (!instance.StartsWith("pid_", StringComparison.Ordinal) || end <= 4
-                || !int.TryParse(instance.AsSpan(4, end - 4), NumberStyles.None, CultureInfo.InvariantCulture, out int pid) || pid <= 0) continue;
+            if (!TryParsePid(instance, out int pid)) continue;
             result[pid] = result.GetValueOrDefault(pid) + bytes;
         }
         return result;
+    }
+
+    // Windows PDH "Dedicated Usage" per process can retain evicted or overcounted allocations that are no longer
+    // resident in physical VRAM, while "Local Usage" tracks the live WDDM local segment group residency.
+    // Taking the per-instance minimum keeps resident VRAM on discrete GPUs while keeping UMA/iGPU instances at zero.
+    private static Dictionary<int, long>? GroupDedicatedProcesses(IReadOnlyDictionary<string, long>? dedicatedValues,
+        IReadOnlyDictionary<string, long>? localValues)
+    {
+        if (dedicatedValues is null || dedicatedValues.Values.Any(value => value < 0)) return null;
+        if (localValues is not null && localValues.Values.Any(value => value < 0)) return null;
+        if (localValues is null) return GroupProcesses(dedicatedValues);
+
+        var result = new Dictionary<int, long>();
+        foreach (var (instance, dedicatedBytes) in dedicatedValues)
+        {
+            if (!TryParsePid(instance, out int pid)) continue;
+            long residentBytes = localValues.TryGetValue(instance, out long localBytes)
+                ? Math.Min(dedicatedBytes, localBytes)
+                : dedicatedBytes;
+            result[pid] = result.GetValueOrDefault(pid) + residentBytes;
+        }
+        return result;
+    }
+
+    private static bool TryParsePid(string instance, out int pid)
+    {
+        pid = 0;
+        int end = instance.IndexOf("_luid_", StringComparison.Ordinal);
+        return instance.StartsWith("pid_", StringComparison.Ordinal) && end > 4
+            && int.TryParse(instance.AsSpan(4, end - 4), NumberStyles.None, CultureInfo.InvariantCulture, out pid) && pid > 0;
     }
 }
 

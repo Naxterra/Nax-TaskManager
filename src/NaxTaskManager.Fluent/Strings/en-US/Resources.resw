@@ -974,7 +974,7 @@ First {2}, last {3}</value></data>
   <data name="Memory_HeaderCommit.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Sort by committed memory</value></data>
   <data name="Memory_HeaderGpuMemory.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Sort by GPU VRAM</value></data>
   <data name="Memory_CommitTooltip" xml:space="preserve"><value>Private committed memory allocated by the process. It can be backed by RAM or the page file; it is not physical RAM usage. Do not add it to the other memory columns.</value></data>
-  <data name="Memory_GpuTooltip" xml:space="preserve"><value>Dedicated video memory (VRAM) on the GPU. Process allocations can overlap across shared surfaces (such as Desktop Window Manager); the header total comes from the GPU adapter, not the sum of processes. A dash means unavailable.</value></data>
+  <data name="Memory_GpuTooltip" xml:space="preserve"><value>Resident dedicated video memory (VRAM) currently held on the GPU by this process, excluding evicted allocations. The header total comes from the GPU adapter and also includes driver and display allocations. A dash means unavailable.</value></data>
   <data name="Memory_GpuSummary" xml:space="preserve"><value>VRAM: {0}</value></data>
   <data name="Memory_GpuAccounting" xml:space="preserve"><value>Dedicated GPU VRAM: {0}. This resides on the graphics card separate from system RAM and comes from adapter totals, not the sum of process allocations.</value></data>
   <data name="Memory_GpuMissing" xml:space="preserve"><value>Dedicated GPU VRAM usage is unavailable.</value></data>

@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.0-alpha.54 - 2026-12-14
+
+- **Accurate per-process GPU VRAM usage.** Capped per-process dedicated GPU memory against Windows' live WDDM local segment residency counter (`\GPU Process Memory(*)\Local Usage`) per adapter instance so evicted or inflated process allocations no longer make per-process GPU VRAM rows exceed the adapter VRAM total while keeping integrated UMA GPUs with zero dedicated memory at zero.
+
 ## 2.0.0-alpha.53 - 2026-12-11
 
 - **Delete scheduled tasks.** Added a Delete toolbar button, context menu item, and `Delete` key shortcut on the Scheduled tasks tab with an explicit confirmation dialog (including an extra warning for Windows system tasks) and `--task-delete` elevated helper support for privileged tasks.

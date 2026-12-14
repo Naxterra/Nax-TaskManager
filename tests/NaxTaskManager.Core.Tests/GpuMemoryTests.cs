@@ -61,5 +61,50 @@ internal static class GpuMemoryTests
             Check.Equal(1, loaded.PositionOf("GpuMemory"));
             Check.Equal(9, loaded.Columns.Distinct().Count());
         });
+        yield return ("gpu_vram_caps_inflated_dedicated_usage_to_resident_local_usage", "Evicted or inflated per-process Dedicated Usage is capped to live Local Usage per adapter instance while UMA adapters with zero dedicated VRAM stay at zero.", () =>
+        {
+            var dedicated = new Dictionary<string, long>
+            {
+                ["pid_14612_luid_0x0_0x1_phys_0"] = 2130L << 20,
+                ["pid_26524_luid_0x0_0x1_phys_0"] = 283L << 20,
+                ["pid_26524_luid_0x0_0x2_phys_0"] = 0,
+                ["pid_24136_luid_0x0_0x1_phys_0"] = 4174L << 20,
+                ["pid_4_luid_0x0_0x2_phys_0"] = 0
+            };
+            var local = new Dictionary<string, long>
+            {
+                ["pid_14612_luid_0x0_0x1_phys_0"] = 477L << 20,
+                ["pid_26524_luid_0x0_0x1_phys_0"] = 14L << 20,
+                ["pid_26524_luid_0x0_0x2_phys_0"] = 300L << 20,
+                ["pid_24136_luid_0x0_0x1_phys_0"] = 4174L << 20,
+                ["pid_4_luid_0x0_0x2_phys_0"] = 8192
+            };
+            var sample = new GpuMemorySample(new Dictionary<string, long>(), dedicated,
+                new Dictionary<string, long>(), new Dictionary<string, long> { ["luid_0x0_0x1_phys_0"] = 5L << 30 }, local);
+            Check.Equal<long?>(477L << 20, sample.ForProcess(14612).Dedicated);
+            Check.Equal<long?>(14L << 20, sample.ForProcess(26524).Dedicated);
+            Check.Equal<long?>(4174L << 20, sample.ForProcess(24136).Dedicated);
+            Check.Equal<long?>(0, sample.ForProcess(4).Dedicated);
+            Check.Equal<long?>(5L << 30, sample.DedicatedTotal);
+        });
+        yield return ("gpu_vram_invalid_local_usage_marks_dedicated_unavailable", "A negative Local Usage reading invalidates per-process dedicated VRAM instead of reporting corrupt bytes, while a missing single instance falls back to Dedicated Usage.", () =>
+        {
+            var dedicated = new Dictionary<string, long>
+            {
+                ["pid_42_luid_0x0_0x1_phys_0"] = 500L << 20,
+                ["pid_99_luid_0x0_0x1_phys_0"] = 200L << 20
+            };
+            var partialLocal = new Dictionary<string, long>
+            {
+                ["pid_42_luid_0x0_0x1_phys_0"] = 120L << 20
+            };
+            var partial = new GpuMemorySample(null, dedicated, null, null, partialLocal);
+            Check.Equal<long?>(120L << 20, partial.ForProcess(42).Dedicated);
+            Check.Equal<long?>(200L << 20, partial.ForProcess(99).Dedicated);
+
+            var invalidLocal = new Dictionary<string, long> { ["pid_42_luid_0x0_0x1_phys_0"] = -1 };
+            var invalid = new GpuMemorySample(null, dedicated, null, null, invalidLocal);
+            Check.That(invalid.ForProcess(42).Dedicated is null, "negative local usage produced a dedicated VRAM value");
+        });
     }
 }
