@@ -232,5 +232,138 @@ internal static class BackgroundAndTasksTests
                 Check.That(tasks.Count > 0, "expected at least one scheduled task from Task Scheduler");
                 Check.That(tasks.All(task => task.Path.StartsWith('\\') && !string.IsNullOrWhiteSpace(task.Name)), "invalid task path or name returned");
             });
+
+        yield return ("startup_delete_run_entry_removes_value_and_approved_flag",
+            "Deleting a Run startup entry removes both its Run value and its StartupApproved flag while leaving sibling entries intact.",
+            () =>
+            {
+                string testBase = @"Software\NaxTaskManagerTests\StartupRunDel_" + Guid.NewGuid().ToString("N");
+                string runKey = testBase + @"\Run";
+                string approvedKey = testBase + @"\StartupApproved\Run";
+                try
+                {
+                    using (RegistryKey run = Registry.CurrentUser.CreateSubKey(runKey, writable: true))
+                    {
+                        run.SetValue("TargetApp", @"C:\Apps\target.exe");
+                        run.SetValue("KeepApp", @"C:\Apps\keep.exe");
+                    }
+                    using (RegistryKey approved = Registry.CurrentUser.CreateSubKey(approvedKey, writable: true))
+                    {
+                        approved.SetValue("TargetApp", new byte[] { 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, RegistryValueKind.Binary);
+                        approved.SetValue("KeepApp", new byte[] { 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, RegistryValueKind.Binary);
+                    }
+
+                    StartupApps.DeleteRunEntry(Registry.CurrentUser, runKey, Registry.CurrentUser, approvedKey, "TargetApp");
+
+                    using (RegistryKey run = Registry.CurrentUser.OpenSubKey(runKey)!)
+                    {
+                        Check.That(run.GetValue("TargetApp") is null, "TargetApp Run value was not deleted");
+                        Check.Equal(@"C:\Apps\keep.exe", (string?)run.GetValue("KeepApp"));
+                    }
+                    using (RegistryKey approved = Registry.CurrentUser.OpenSubKey(approvedKey)!)
+                    {
+                        Check.That(approved.GetValue("TargetApp") is null, "TargetApp StartupApproved value was not deleted");
+                        Check.That(approved.GetValue("KeepApp") is byte[], "KeepApp StartupApproved value was unexpectedly removed");
+                    }
+                }
+                finally
+                {
+                    Registry.CurrentUser.DeleteSubKeyTree(testBase, throwOnMissingSubKey: false);
+                }
+            });
+
+        yield return ("startup_delete_folder_entry_removes_file_and_rejects_traversal",
+            "Deleting a startup folder entry removes only the targeted file and its StartupApproved value, while rejecting traversal, desktop.ini, and packaged startup tasks.",
+            () =>
+            {
+                string tempDir = Path.Combine(Path.GetTempPath(), "nax-startup-del-" + Guid.NewGuid().ToString("N"));
+                string approvedKey = @"Software\NaxTaskManagerTests\StartupFolderDel_" + Guid.NewGuid().ToString("N");
+                Directory.CreateDirectory(tempDir);
+                try
+                {
+                    string targetFile = Path.Combine(tempDir, "Target.lnk");
+                    string keepFile = Path.Combine(tempDir, "Keep.lnk");
+                    string desktopIni = Path.Combine(tempDir, "desktop.ini");
+                    File.WriteAllText(targetFile, "shortcut");
+                    File.WriteAllText(keepFile, "shortcut");
+                    File.WriteAllText(desktopIni, "[.ShellClassInfo]");
+
+                    using (RegistryKey approved = Registry.CurrentUser.CreateSubKey(approvedKey, writable: true))
+                    {
+                        approved.SetValue("Target.lnk", new byte[] { 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, RegistryValueKind.Binary);
+                    }
+
+                    StartupApps.DeleteFolderEntry(tempDir, Registry.CurrentUser, approvedKey, "Target.lnk");
+
+                    Check.That(!File.Exists(targetFile), "Target.lnk was not deleted");
+                    Check.That(File.Exists(keepFile), "Keep.lnk was unexpectedly deleted");
+                    Check.That(File.Exists(desktopIni), "desktop.ini was unexpectedly deleted");
+                    using (RegistryKey approved = Registry.CurrentUser.OpenSubKey(approvedKey)!)
+                    {
+                        Check.That(approved.GetValue("Target.lnk") is null, "Target.lnk StartupApproved value was not deleted");
+                    }
+
+                    string[] badNames = ["", "   ", "desktop.ini", "DESKTOP.INI", "desktop.ini.", "desktop.ini ", @"..\escape.lnk", @"sub\file.lnk", "sub/file.lnk", "C:drive.lnk", "bad\0name.lnk"];
+                    foreach (string bad in badNames)
+                    {
+                        bool threw = false;
+                        try { StartupApps.DeleteFolderEntry(tempDir, Registry.CurrentUser, approvedKey, bad); }
+                        catch (ArgumentException) { threw = true; }
+                        Check.That(threw, $"DeleteFolderEntry did not reject '{bad}'");
+                    }
+
+                    bool pkgThrew = false;
+                    try { StartupApps.Delete(StartupSource.Package, "TaskId"); }
+                    catch (ArgumentException) { pkgThrew = true; }
+                    Check.That(pkgThrew, "Delete did not reject StartupSource.Package");
+
+                    var pkgApp = new StartupApp(StartupSource.Package, "TaskId", "app.exe", "", "Pkg", "Vendor", true, null) { PackageFamily = "Vendor.App_abc" };
+                    var runApp = new StartupApp(StartupSource.UserRun, "MyApp", "app.exe", "", "MyApp", "Vendor", true, null);
+                    Check.That(!pkgApp.CanDelete, "Packaged startup task must not report CanDelete=true");
+                    Check.That(runApp.CanDelete, "UserRun startup entry should report CanDelete=true");
+                }
+                finally
+                {
+                    Registry.CurrentUser.DeleteSubKeyTree(approvedKey, throwOnMissingSubKey: false);
+                    try { Directory.Delete(tempDir, recursive: true); } catch (IOException) { }
+                }
+            });
+
+        yield return ("background_delete_registration_removes_subkey_and_respects_candelete",
+            "Deleting a background app registration removes only that package family subkey, rejects invalid family names, and disables CanDelete for manifest-declared or locked apps.",
+            () =>
+            {
+                string testRoot = @"Software\NaxTaskManagerTests\BgDel_" + Guid.NewGuid().ToString("N");
+                const string targetFamily = "TestVendor.RemoveMe_1234567890abc";
+                const string keepFamily = "TestVendor.KeepMe_1234567890abc";
+                try
+                {
+                    BackgroundApps.WritePermission(Registry.CurrentUser, testRoot, targetFamily, BackgroundAppPermission.Never);
+                    BackgroundApps.WritePermission(Registry.CurrentUser, testRoot, keepFamily, BackgroundAppPermission.Always);
+
+                    BackgroundApps.DeleteRegistration(Registry.CurrentUser, testRoot, targetFamily);
+
+                    using RegistryKey parent = Registry.CurrentUser.OpenSubKey(testRoot)!;
+                    Check.That(parent.OpenSubKey(targetFamily) is null, "targetFamily subkey was not deleted");
+                    Check.That(parent.OpenSubKey(keepFamily) is not null, "keepFamily subkey was unexpectedly deleted");
+
+                    bool invalidThrew = false;
+                    try { BackgroundApps.Delete(@"Bad\Family_abc"); }
+                    catch (ArgumentException) { invalidThrew = true; }
+                    Check.That(invalidThrew, "BackgroundApps.Delete did not reject invalid package family name");
+
+                    var regOnly = new BackgroundApp(targetFamily, "TestVendor.RemoveMe_1.0_x64__1234567890abc", "RemoveMe", "TestVendor", "", "",
+                        BackgroundAppPermission.Never, BackgroundPolicyLock.None, false, DeclaresBackgroundTasks: false, DeclaresComServer: false);
+                    var manifestDeclared = regOnly with { DeclaresBackgroundTasks = true };
+                    var locked = regOnly with { PolicyLock = BackgroundPolicyLock.ForcedDeny };
+                    Check.That(regOnly.CanDelete, "Registry-only editable background app should report CanDelete=true");
+                    Check.That(!manifestDeclared.CanDelete, "Manifest-declared background app must not report CanDelete=true");
+                    Check.That(!locked.CanDelete, "Policy-locked background app must not report CanDelete=true");
+                }
+                finally
+                {
+                    Registry.CurrentUser.DeleteSubKeyTree(testRoot, throwOnMissingSubKey: false);
+                }
+            });
     }
 }

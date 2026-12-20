@@ -42,6 +42,11 @@ public sealed record BackgroundApp(
 {
     public bool Locked => PolicyLock is BackgroundPolicyLock.ForcedAllow or BackgroundPolicyLock.ForcedDeny;
     public bool CanEdit => PolicyLock == BackgroundPolicyLock.None;
+    /// <summary>
+    /// True when the entry exists only as a per-user BackgroundAccessApplications registry key and can be removed
+    /// without uninstalling the package. Apps that declare windows.backgroundTasks in their manifest stay listed.
+    /// </summary>
+    public bool CanDelete => !DeclaresBackgroundTasks && CanEdit;
 
     public BackgroundAppPermission EffectivePermission => PolicyLock switch
     {
@@ -154,6 +159,26 @@ public static class BackgroundApps
         WritePermission(Registry.CurrentUser, BackgroundAccessRoot, packageFamilyName, permission);
     }
 
+    /// <summary>
+    /// Removes a package's per-user registration under BackgroundAccessApplications without uninstalling the app.
+    /// </summary>
+    public static void Delete(string packageFamilyName)
+    {
+        if (!IsValidPackageFamilyName(packageFamilyName))
+        {
+            throw new ArgumentException("Invalid package family name.", nameof(packageFamilyName));
+        }
+
+        AppPrivacyPolicy policy = ReadPolicy(Registry.LocalMachine, Registry.CurrentUser, AppPrivacyPolicyRoot, BackgroundAccessRoot);
+        BackgroundPolicyLock policyLock = EvaluatePolicyLock(policy, packageFamilyName);
+        if (policyLock is BackgroundPolicyLock.ForcedAllow or BackgroundPolicyLock.ForcedDeny)
+        {
+            throw new UnauthorizedAccessException("This app's background permission is locked by system policy.");
+        }
+
+        DeleteRegistration(Registry.CurrentUser, BackgroundAccessRoot, packageFamilyName);
+    }
+
     /// <summary>Returns the current permission and policy state for a single package family name.</summary>
     public static (BackgroundAppPermission Permission, BackgroundPolicyLock PolicyLock) GetState(string packageFamilyName)
     {
@@ -248,6 +273,13 @@ public static class BackgroundApps
                 key.SetValue("SleepIgnoreBatterySaver", 0, RegistryValueKind.DWord);
                 break;
         }
+    }
+
+    internal static void DeleteRegistration(RegistryKey root, string basePath, string family)
+    {
+        if (!IsValidPackageFamilyName(family)) throw new ArgumentException("Invalid package family name.", nameof(family));
+        using RegistryKey? parent = root.OpenSubKey(basePath, writable: true);
+        parent?.DeleteSubKeyTree(family, throwOnMissingSubKey: false);
     }
 
     internal sealed record AppPrivacyPolicy(

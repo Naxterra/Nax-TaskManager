@@ -115,7 +115,6 @@ public sealed partial class StartupPage : Page
 
         ToggleButton.Visibility = activeSection == BackgroundSection ? Visibility.Collapsed : Visibility.Visible;
         PermissionButton.Visibility = activeSection == BackgroundSection ? Visibility.Visible : Visibility.Collapsed;
-        DeleteButton.Visibility = activeSection == TasksSection ? Visibility.Visible : Visibility.Collapsed;
 
         UpdateSummary();
         UpdateCommands();
@@ -250,6 +249,7 @@ public sealed partial class StartupPage : Page
         {
             StartupApp? app = SelectedStartup;
             ToggleButton.IsEnabled = app is { Locked: false };
+            DeleteButton.IsEnabled = app is { CanDelete: true };
             ToggleLabel.Text = app is { Enabled: false } ? Loc.Get("Startup_Enable") : Loc.Get("Startup_Disable");
             Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(ToggleButton, ToggleLabel.Text);
             ToggleIcon.Glyph = app is { Enabled: false } ? "\uE768" : "\uE7E8";
@@ -262,6 +262,7 @@ public sealed partial class StartupPage : Page
         {
             BackgroundApp? app = SelectedBackground;
             PermissionButton.IsEnabled = app is { CanEdit: true };
+            DeleteButton.IsEnabled = app is { CanDelete: true };
             PermissionLabel.Text = app is not null
                 ? BackgroundAppRow.FormatPermission(app.EffectivePermission)
                 : Loc.Get("BgApps_SetPermission");
@@ -424,6 +425,24 @@ public sealed partial class StartupPage : Page
         }
     }
 
+    private void RowList_KeyDown(object sender, KeyRoutedEventArgs e)
+    {
+        if (e.Key == VirtualKey.Delete && activeSection == StartupSection && SelectedStartup is { CanDelete: true } app)
+        {
+            e.Handled = true;
+            _ = DeleteStartupAsync(app);
+        }
+    }
+
+    private void BackgroundList_KeyDown(object sender, KeyRoutedEventArgs e)
+    {
+        if (e.Key == VirtualKey.Delete && activeSection == BackgroundSection && SelectedBackground is { CanDelete: true } app)
+        {
+            e.Handled = true;
+            _ = DeleteBackgroundAsync(app);
+        }
+    }
+
     private void TasksList_KeyDown(object sender, KeyRoutedEventArgs e)
     {
         if (e.Key == VirtualKey.Delete && activeSection == TasksSection && SelectedTask is { } task)
@@ -503,6 +522,8 @@ public sealed partial class StartupPage : Page
         menu.Items.Add(MenuItem(Loc.Get("Menu_OpenLocation"), "\uE838", (_, _) => ProcessActions.OpenFileLocation(app.ExecutablePath), hasPath));
         menu.Items.Add(MenuItem(Loc.Get("Proc_Properties"), "\uE946", (_, _) => ProcessActions.ShowProperties(app.ExecutablePath), hasPath));
         menu.Items.Add(MenuItem(Loc.Get("Startup_CopyCommand"), "\uE8C8", (_, _) => ProcessActions.CopyText(app.Command)));
+        menu.Items.Add(new MenuFlyoutSeparator());
+        menu.Items.Add(MenuItem(Loc.Get("Tasks_Delete"), "\uE74D", (_, _) => _ = DeleteStartupAsync(app), app.CanDelete));
         return menu;
     }
 
@@ -524,6 +545,8 @@ public sealed partial class StartupPage : Page
         menu.Items.Add(MenuItem(Loc.Get("Menu_OpenLocation"), "\uE838", (_, _) => OpenBackgroundLocation(app), hasLocation));
         menu.Items.Add(MenuItem(Loc.Get("Proc_Properties"), "\uE946", (_, _) => ProcessActions.ShowProperties(app.ExecutablePath), hasExe));
         menu.Items.Add(MenuItem(Loc.Get("BgApps_CopyPackage"), "\uE8C8", (_, _) => ProcessActions.CopyText(app.PackageFamilyName)));
+        menu.Items.Add(new MenuFlyoutSeparator());
+        menu.Items.Add(MenuItem(Loc.Get("Tasks_Delete"), "\uE74D", (_, _) => _ = DeleteBackgroundAsync(app), app.CanDelete));
         return menu;
     }
 
@@ -568,7 +591,9 @@ public sealed partial class StartupPage : Page
 
     private void Delete_Click(object sender, RoutedEventArgs e)
     {
-        if (activeSection == TasksSection && SelectedTask is { } task) _ = DeleteTaskAsync(task);
+        if (activeSection == StartupSection && SelectedStartup is { CanDelete: true } app) _ = DeleteStartupAsync(app);
+        else if (activeSection == BackgroundSection && SelectedBackground is { CanDelete: true } bg) _ = DeleteBackgroundAsync(bg);
+        else if (activeSection == TasksSection && SelectedTask is { } task) _ = DeleteTaskAsync(task);
     }
 
     private void PermAlways_Click(object sender, RoutedEventArgs e)
@@ -652,6 +677,46 @@ public sealed partial class StartupPage : Page
         if (error is not null) await Dialogs.ShowAsync(XamlRoot, Loc.F("Startup_NotChanged", app.DisplayName), error);
     }
 
+    private async Task DeleteStartupAsync(StartupApp app)
+    {
+        if (!app.CanDelete) return;
+        string message = Loc.F("Startup_DeleteText", StartupApps.DescribeLocation(app), app.Command);
+        if (app.AllUsers)
+        {
+            message += Environment.NewLine + Environment.NewLine + Loc.Get("Startup_DeleteAllUsersWarning");
+        }
+        if (!await Dialogs.ConfirmAsync(XamlRoot, Loc.F("Startup_DeleteTitle", app.DisplayName), message, Loc.Get("Tasks_Delete")))
+        {
+            return;
+        }
+
+        string? error = null;
+        if (!app.AllUsers || FirewallRules.IsElevated)
+        {
+            try
+            {
+                await Task.Run(() => StartupApps.Delete(app));
+            }
+            catch (Exception ex) when (ex is UnauthorizedAccessException or System.Security.SecurityException or IOException or ArgumentException)
+            {
+                error = ex.Message;
+            }
+        }
+        else
+        {
+            error = await ElevatedHelper.RunAsync(
+                [Program.StartupDeleteArgument, app.Source.ToString(), app.Name],
+                withResultFile: true);
+        }
+
+        if (error is null && string.Equals(selectedStartupKey, app.Key, StringComparison.OrdinalIgnoreCase))
+        {
+            selectedStartupKey = null;
+        }
+        await ReloadStartupAsync();
+        if (error is not null) await Dialogs.ShowAsync(XamlRoot, Loc.F("Startup_NotDeleted", app.DisplayName), error);
+    }
+
     private async Task SetBackgroundPermissionAsync(BackgroundApp app, BackgroundAppPermission permission)
     {
         string? error = null;
@@ -665,6 +730,33 @@ public sealed partial class StartupPage : Page
         }
         await ReloadBackgroundAsync();
         if (error is not null) await Dialogs.ShowAsync(XamlRoot, Loc.F("BgApps_NotChanged", app.DisplayName), error);
+    }
+
+    private async Task DeleteBackgroundAsync(BackgroundApp app)
+    {
+        if (!app.CanDelete) return;
+        string message = Loc.F("BgApps_DeleteText", app.PackageFamilyName);
+        if (!await Dialogs.ConfirmAsync(XamlRoot, Loc.F("BgApps_DeleteTitle", app.DisplayName), message, Loc.Get("Tasks_Delete")))
+        {
+            return;
+        }
+
+        string? error = null;
+        try
+        {
+            await Task.Run(() => BackgroundApps.Delete(app.PackageFamilyName));
+        }
+        catch (Exception ex) when (ex is UnauthorizedAccessException or System.Security.SecurityException or IOException or ArgumentException)
+        {
+            error = ex.Message;
+        }
+
+        if (error is null && string.Equals(selectedBackgroundKey, app.Key, StringComparison.OrdinalIgnoreCase))
+        {
+            selectedBackgroundKey = null;
+        }
+        await ReloadBackgroundAsync();
+        if (error is not null) await Dialogs.ShowAsync(XamlRoot, Loc.F("BgApps_NotDeleted", app.DisplayName), error);
     }
 
     private async Task SetTaskEnabledAsync(ScheduledTaskEntry task, bool enabled)

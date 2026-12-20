@@ -1043,4 +1043,16 @@ First {2}, last {3}</value></data>
 This permanently removes the task from Windows Task Scheduler. You cannot undo this action.</value></data>
   <data name="Tasks_DeleteWindowsWarning" xml:space="preserve"><value>This is a Windows system task. Deleting it may affect system maintenance or Windows features.</value></data>
   <data name="Tasks_NotDeleted" xml:space="preserve"><value>Scheduled task "{0}" was not deleted</value></data>
+  <data name="Startup_DeleteTitle" xml:space="preserve"><value>Delete startup entry "{0}"?</value></data>
+  <data name="Startup_DeleteText" xml:space="preserve"><value>Location: {0}
+Command: {1}
+
+This permanently removes the startup entry so the program no longer starts with Windows. The program itself is not uninstalled. You cannot undo this action.</value></data>
+  <data name="Startup_DeleteAllUsersWarning" xml:space="preserve"><value>This entry applies to all users on this PC and requires administrator rights to delete.</value></data>
+  <data name="Startup_NotDeleted" xml:space="preserve"><value>Startup entry "{0}" was not deleted</value></data>
+  <data name="BgApps_DeleteTitle" xml:space="preserve"><value>Delete background app entry "{0}"?</value></data>
+  <data name="BgApps_DeleteText" xml:space="preserve"><value>Package: {0}
+
+This removes the app's registration from Windows background app settings. The installed app itself is not uninstalled.</value></data>
+  <data name="BgApps_NotDeleted" xml:space="preserve"><value>Background app entry "{0}" was not deleted</value></data>
 </root>

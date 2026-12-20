@@ -35,6 +35,8 @@ public sealed record StartupApp(
     public string PackageFamily { get; init; } = "";
     /// <summary>Set by an administrator or group policy; cannot be changed here.</summary>
     public bool Locked { get; init; }
+    /// <summary>True when the startup entry is backed by a Run value or startup folder file that can be removed.</summary>
+    public bool CanDelete => Source != StartupSource.Package && !Locked;
     public string Key => $"{Source}|{PackageFamily}|{Name}";
 }
 
@@ -63,6 +65,135 @@ public static class StartupApps
     {
         if (app.Source == StartupSource.Package) PackageStartupTasks.SetEnabled(app.PackageFamily, app.Name, enabled);
         else SetEnabled(app.Source, app.Name, enabled);
+    }
+
+    /// <summary>
+    /// Permanently removes a Run registry value or startup folder entry and cleans up its StartupApproved flag.
+    /// Packaged startup tasks live inside signed AppxManifest.xml files and cannot be deleted here.
+    /// </summary>
+    public static void Delete(StartupApp app) => Delete(app.Source, app.Name);
+
+    /// <summary>Permanently removes a Run registry value or startup folder entry. Entries for all users need administrator rights.</summary>
+    public static void Delete(StartupSource source, string name)
+    {
+        if (!Enum.IsDefined(source) || source == StartupSource.Package)
+        {
+            throw new ArgumentException("Packaged startup tasks cannot be deleted.", nameof(source));
+        }
+
+        (RegistryHive approvedHive, string approvedSubKey) = ApprovedLocation(source);
+        using RegistryKey approvedRoot = RegistryKey.OpenBaseKey(approvedHive, RegistryView.Registry64);
+
+        switch (source)
+        {
+            case StartupSource.UserRun:
+                using (RegistryKey runRoot = RegistryKey.OpenBaseKey(RegistryHive.CurrentUser, RegistryView.Default))
+                {
+                    DeleteRunEntry(runRoot, RunKey, approvedRoot, approvedSubKey, name);
+                }
+                break;
+            case StartupSource.MachineRun:
+                using (RegistryKey runRoot = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, RegistryView.Registry64))
+                {
+                    DeleteRunEntry(runRoot, RunKey, approvedRoot, approvedSubKey, name);
+                }
+                break;
+            case StartupSource.MachineRun32:
+                using (RegistryKey runRoot = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, RegistryView.Registry32))
+                {
+                    DeleteRunEntry(runRoot, RunKey, approvedRoot, approvedSubKey, name);
+                }
+                break;
+            case StartupSource.UserFolder:
+                DeleteFolderEntry(Environment.GetFolderPath(Environment.SpecialFolder.Startup), approvedRoot, approvedSubKey, name);
+                break;
+            case StartupSource.MachineFolder:
+                DeleteFolderEntry(Environment.GetFolderPath(Environment.SpecialFolder.CommonStartup), approvedRoot, approvedSubKey, name);
+                break;
+        }
+    }
+
+    /// <summary>Human-readable registry path or startup folder path where the entry is stored.</summary>
+    public static string DescribeLocation(StartupApp app) => app.Source switch
+    {
+        StartupSource.UserRun => @"HKCU\" + RunKey,
+        StartupSource.MachineRun => @"HKLM\" + RunKey,
+        StartupSource.MachineRun32 => @"HKLM\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Run",
+        StartupSource.UserFolder => CombineFolderPath(Environment.GetFolderPath(Environment.SpecialFolder.Startup), app.Name),
+        StartupSource.MachineFolder => CombineFolderPath(Environment.GetFolderPath(Environment.SpecialFolder.CommonStartup), app.Name),
+        _ => app.PackageFamily
+    };
+
+    private static string CombineFolderPath(string folder, string name) =>
+        string.IsNullOrEmpty(folder) ? name : Path.Combine(folder, name);
+
+    internal static bool IsValidRunValueName(string? name)
+    {
+        if (string.IsNullOrWhiteSpace(name) || name.Length > 256) return false;
+        foreach (char c in name)
+        {
+            if (char.IsControl(c)) return false;
+        }
+        return true;
+    }
+
+    internal static bool IsValidFolderFileName(string? name)
+    {
+        if (string.IsNullOrWhiteSpace(name) || name.Length > 256) return false;
+        if (name.EndsWith('.') || name.EndsWith(' ')) return false;
+        if (name.Contains('\\') || name.Contains('/') || name.Contains("..") || name.Contains(':')) return false;
+        if (name.Equals("desktop.ini", StringComparison.OrdinalIgnoreCase)) return false;
+        char[] invalid = Path.GetInvalidFileNameChars();
+        foreach (char c in name)
+        {
+            if (char.IsControl(c) || Array.IndexOf(invalid, c) >= 0) return false;
+        }
+        return true;
+    }
+
+    internal static void DeleteRunEntry(RegistryKey runRoot, string runSubKey, RegistryKey? approvedRoot, string? approvedSubKey, string name)
+    {
+        if (!IsValidRunValueName(name)) throw new ArgumentException("Invalid startup entry name.", nameof(name));
+        using (RegistryKey? run = runRoot.OpenSubKey(runSubKey, writable: true))
+        {
+            run?.DeleteValue(name, throwOnMissingValue: false);
+        }
+        TryDeleteApprovedValue(approvedRoot, approvedSubKey, name);
+    }
+
+    internal static void DeleteFolderEntry(string folder, RegistryKey? approvedRoot, string? approvedSubKey, string name)
+    {
+        if (!IsValidFolderFileName(name)) throw new ArgumentException("Invalid startup file name.", nameof(name));
+        if (string.IsNullOrWhiteSpace(folder)) throw new ArgumentException("Startup folder path is empty.", nameof(folder));
+
+        string fullFolder = Path.TrimEndingDirectorySeparator(Path.GetFullPath(folder));
+        string fullPath = Path.GetFullPath(Path.Combine(fullFolder, name));
+        string? parent = Path.GetDirectoryName(fullPath);
+        if (parent is null || !string.Equals(Path.TrimEndingDirectorySeparator(parent), fullFolder, StringComparison.OrdinalIgnoreCase))
+        {
+            throw new ArgumentException("Startup file path escapes the startup folder.", nameof(name));
+        }
+        if (Directory.Exists(fullPath))
+        {
+            throw new ArgumentException("Startup entry path is a directory.", nameof(name));
+        }
+        if (File.Exists(fullPath)) File.Delete(fullPath);
+
+        TryDeleteApprovedValue(approvedRoot, approvedSubKey, name);
+    }
+
+    private static void TryDeleteApprovedValue(RegistryKey? approvedRoot, string? approvedSubKey, string name)
+    {
+        if (approvedRoot is null || string.IsNullOrEmpty(approvedSubKey)) return;
+        try
+        {
+            using RegistryKey? approved = approvedRoot.OpenSubKey(approvedSubKey, writable: true);
+            approved?.DeleteValue(name, throwOnMissingValue: false);
+        }
+        catch (Exception ex) when (ex is UnauthorizedAccessException or System.Security.SecurityException or IOException)
+        {
+            // Best-effort cleanup after the primary Run value or startup shortcut is already gone.
+        }
     }
 
     /// <summary>Firmware (POST) time of the last boot, which Task Manager shows as "Last BIOS time".</summary>

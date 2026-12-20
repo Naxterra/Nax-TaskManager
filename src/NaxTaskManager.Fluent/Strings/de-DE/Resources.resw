@@ -1043,4 +1043,16 @@ Erstmals {2}, zuletzt {3}</value></data>
 Dadurch wird die Aufgabe dauerhaft aus der Windows-Aufgabenplanung entfernt. Dieser Vorgang kann nicht rückgängig gemacht werden.</value></data>
   <data name="Tasks_DeleteWindowsWarning" xml:space="preserve"><value>Dies ist eine Windows-Systemaufgabe. Das Löschen kann die Systemwartung oder Windows-Funktionen beeinträchtigen.</value></data>
   <data name="Tasks_NotDeleted" xml:space="preserve"><value>Geplante Aufgabe „{0}“ wurde nicht gelöscht</value></data>
+  <data name="Startup_DeleteTitle" xml:space="preserve"><value>Autostart-Eintrag „{0}“ löschen?</value></data>
+  <data name="Startup_DeleteText" xml:space="preserve"><value>Speicherort: {0}
+Befehl: {1}
+
+Dadurch wird der Autostart-Eintrag dauerhaft entfernt, sodass das Programm nicht mehr mit Windows startet. Das Programm selbst wird nicht deinstalliert. Dieser Vorgang kann nicht rückgängig gemacht werden.</value></data>
+  <data name="Startup_DeleteAllUsersWarning" xml:space="preserve"><value>Dieser Eintrag gilt für alle Benutzer auf diesem PC und erfordert zum Löschen Administratorrechte.</value></data>
+  <data name="Startup_NotDeleted" xml:space="preserve"><value>Autostart-Eintrag „{0}“ wurde nicht gelöscht</value></data>
+  <data name="BgApps_DeleteTitle" xml:space="preserve"><value>Hintergrund-App-Eintrag „{0}“ löschen?</value></data>
+  <data name="BgApps_DeleteText" xml:space="preserve"><value>Paket: {0}
+
+Dadurch wird der Eintrag der App aus den Windows-Hintergrundberechtigungen entfernt. Die installierte App selbst wird nicht deinstalliert.</value></data>
+  <data name="BgApps_NotDeleted" xml:space="preserve"><value>Hintergrund-App-Eintrag „{0}“ wurde nicht gelöscht</value></data>
 </root>

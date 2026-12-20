@@ -15,6 +15,7 @@ public static class Program
     private const string TestInstanceArgument = "--test-instance";
     internal const string StartupEnableArgument = "--startup-enable";
     internal const string StartupDisableArgument = "--startup-disable";
+    internal const string StartupDeleteArgument = "--startup-delete";
     internal const string TaskEnableArgument = "--task-enable";
     internal const string TaskDisableArgument = "--task-disable";
     internal const string TaskDeleteArgument = "--task-delete";
@@ -168,6 +169,32 @@ public static class Program
             }
             catch (Exception ex) when (ex is UnauthorizedAccessException or System.Security.SecurityException or IOException or ArgumentException)
             {
+                return 1;
+            }
+        }
+
+        // Elevated helper mode: permanently remove an all-users startup entry and exit.
+        if (args.Length is 3 or 4 && args[0] == StartupDeleteArgument)
+        {
+            if (!FirewallRules.IsElevated) return 5;
+            if (!Enum.TryParse(args[1], out Core.Startup.StartupSource source)
+                || source is not (Core.Startup.StartupSource.MachineRun or Core.Startup.StartupSource.MachineRun32 or Core.Startup.StartupSource.MachineFolder))
+            {
+                return 87;
+            }
+            if (args.Length == 4 && !Core.HelperResultFile.IsAcceptable(args[3])) return 87;
+            try
+            {
+                Core.Startup.StartupApps.Delete(source, args[2]);
+                return 0;
+            }
+            catch (ArgumentException)
+            {
+                return 87;
+            }
+            catch (Exception ex) when (ex is UnauthorizedAccessException or System.Security.SecurityException or IOException)
+            {
+                if (args.Length == 4) Core.HelperResultFile.TryWrite(args[3], ex.Message);
                 return 1;
             }
         }

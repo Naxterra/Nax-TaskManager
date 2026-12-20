@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.0-alpha.55 - 2026-12-20
+
+- **Delete startup entries and background app registrations.** Extended the Delete toolbar button, row context menu, and `Delete` key shortcut on the Startup apps page from Scheduled tasks to Startup apps (Run registry keys and startup folder files, with `StartupApproved` cleanup and `--startup-delete` elevated helper support for all-users entries) and registry-backed Background apps (removing the per-user `BackgroundAccessApplications` registration without uninstalling the app), each behind an explicit confirmation dialog while keeping packaged manifest entries and policy-locked items protected.
+
 ## 2.0.0-alpha.54 - 2026-12-14
 
 - **Accurate per-process GPU VRAM usage.** Capped per-process dedicated GPU memory against Windows' live WDDM local segment residency counter (`\GPU Process Memory(*)\Local Usage`) per adapter instance so evicted or inflated process allocations no longer make per-process GPU VRAM rows exceed the adapter VRAM total while keeping integrated UMA GPUs with zero dedicated memory at zero.

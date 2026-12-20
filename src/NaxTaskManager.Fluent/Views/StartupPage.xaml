@@ -49,7 +49,7 @@
                     </Button.Flyout>
                 </Button>
                 <CommandBar DefaultLabelPosition="Right" Background="Transparent" IsDynamicOverflowEnabled="True" VerticalAlignment="Center">
-                    <AppBarButton x:Uid="Tasks_DeleteButton" x:Name="DeleteButton" Label="Delete" Visibility="Collapsed" IsEnabled="False" Click="Delete_Click">
+                    <AppBarButton x:Uid="Tasks_DeleteButton" x:Name="DeleteButton" Label="Delete" IsEnabled="False" Click="Delete_Click">
                         <AppBarButton.Icon>
                             <FontIcon Glyph="&#xE74D;" />
                         </AppBarButton.Icon>
@@ -162,7 +162,8 @@
                         ItemContainerStyle="{StaticResource TableRowStyle}"
                         SelectionChanged="RowList_SelectionChanged"
                         ContextRequested="RowList_ContextRequested"
-                        DoubleTapped="RowList_DoubleTapped">
+                        DoubleTapped="RowList_DoubleTapped"
+                        KeyDown="RowList_KeyDown">
                         <ListView.ItemContainerTransitions>
                             <TransitionCollection />
                         </ListView.ItemContainerTransitions>
@@ -261,7 +262,8 @@
                         ItemContainerStyle="{StaticResource TableRowStyle}"
                         SelectionChanged="BackgroundList_SelectionChanged"
                         ContextRequested="BackgroundList_ContextRequested"
-                        DoubleTapped="BackgroundList_DoubleTapped">
+                        DoubleTapped="BackgroundList_DoubleTapped"
+                        KeyDown="BackgroundList_KeyDown">
                         <ListView.ItemContainerTransitions>
                             <TransitionCollection />
                         </ListView.ItemContainerTransitions>
