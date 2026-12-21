@@ -1,6 +1,6 @@
 Nax-TaskManager third-party notices
 
-Nax-TaskManager is licensed under the Nax Source-Available License 1.0 (see the file LICENSE). This file lists the third-party components that are part of the shipped program files, with their copyright lines and license texts, as section 8 of that license requires. These components stay under their own licenses.
+Nax-TaskManager is licensed under the Nax Source-Available License 1.1 (see the file LICENSE). This file lists the third-party components that are part of the shipped program files, with their copyright lines and license texts, as section 8 of that license requires. These components stay under their own licenses.
 
 The list was made from the files of the published program: every NuGet package that contributes a library or native file to the program folder or to the History service folder is listed, with the version used for this build. The .NET runtime is not part of the program, because Nax-TaskManager uses the .NET desktop runtime installed on the PC. The Windows App SDK runtime is part of the program, because the app is published self-contained for it. Build-only tools (compilers, the installer builder and test tools) are not listed.
 
