@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.0-alpha.59 - 2026-12-25
+
+- **Restored full memory cleanup SplitButton in System workspace.** Replaced the single Standby-only button in `SystemPage` with the full `SplitButton` (primary click runs all available cleanups at the current privilege level; dropdown selects Trim working sets, Clear standby list, or Empty system cache individually) and passed `SystemPage.XamlRoot` into `PerformancePage.TriggerCleanupAsync` so confirmation dialogs work even before the Memory panel finishes its first layout pass.
+
 ## 2.0.0-alpha.58 - 2026-12-25
 
 - **Stabilized System and Network header pills and sidebar width.** Anchored the System and Network workspace pills to a fixed left-aligned position next to the page title, kept the Memory cleanup button stationary on the right in `SystemPage` so switching tabs never shifts the header controls, and widened the navigation pane to `216px` so localized German labels (`Autostart & Aufgaben`) never clip.

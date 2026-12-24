@@ -115,10 +115,16 @@ public sealed partial class PerformancePage : Page
         rootPanel.Padding = embedded ? new Thickness(24, 8, 24, 20) : new Thickness(24, 16, 24, 20);
     }
 
-    public Task TriggerCleanupAsync(string kind)
+    public Task TriggerCleanupAsync(string? kind, XamlRoot? root = null)
     {
+        if (kind is null)
+        {
+            string[] kinds = App.Monitor.IsElevated ? ["Trim", "Standby", "System"] : ["Trim"];
+            string body = (App.Monitor.IsElevated ? Loc.Get("Cleanup_AllTextElevated") : Loc.Get("Cleanup_AllTextStandard")) + "\n\n" + Loc.Get("Cleanup_Note");
+            return RunCleanupsAsync(kinds, Loc.Get("Cleanup_AllTitle"), body, Loc.Get("Cleanup_AllButton"), root);
+        }
         if (!CleanupActions.TryGetValue(kind, out CleanupAction? action)) return Task.CompletedTask;
-        return RunCleanupsAsync(new[] { kind }, action.Title, action.Explanation + "\n\n" + Loc.Get("Cleanup_Note"), action.Button);
+        return RunCleanupsAsync(new[] { kind }, action.Title, action.Explanation + "\n\n" + Loc.Get("Cleanup_Note"), action.Button, root);
     }
 
     /// <summary>Opens one section: CPU, memory or the memory settings.</summary>
@@ -492,9 +498,9 @@ public sealed partial class PerformancePage : Page
         return cleanupButton;
     }
 
-    private async Task RunCleanupsAsync(IReadOnlyList<string> kinds, string title, string body, string button)
+    private async Task RunCleanupsAsync(IReadOnlyList<string> kinds, string title, string body, string button, XamlRoot? root = null)
     {
-        if (!await Dialogs.ConfirmAsync(XamlRoot, title, body, button)) return;
+        if (!await Dialogs.ConfirmAsync(root ?? XamlRoot, title, body, button)) return;
 
         cleanupButton.IsEnabled = false;
         try

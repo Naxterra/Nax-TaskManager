@@ -30,7 +30,7 @@ public sealed class SystemPage : Page
         Margin = new Thickness(24, 0, 24, 8)
     };
     private readonly TextBlock summaryText = new() { FontSize = 12, TextTrimming = TextTrimming.CharacterEllipsis };
-    private readonly Button cleanupButton;
+    private readonly SplitButton cleanupButton;
 
     private OverviewPage? overviewPage;
     private PerformancePage? performancePage;
@@ -70,18 +70,31 @@ public sealed class SystemPage : Page
         Grid.SetColumn(pillStrip, 1);
         header.Children.Add(pillStrip);
 
-        cleanupButton = new Button
+        var cleanupMenu = new MenuFlyout { Placement = FlyoutPlacementMode.BottomEdgeAlignedRight };
+        foreach ((string kind, string key, string glyph) in new[] { ("Trim", "Perf_Trim", "\uE9F5"), ("Standby", "Perf_ClearStandby", "\uE81E"), ("System", "Perf_EmptyAll", "\uE7EF") })
+        {
+            var item = new MenuFlyoutItem { Text = Loc.Get(key), Icon = new FontIcon { Glyph = glyph } };
+            if (kind != "Trim" && !App.Monitor.IsElevated)
+            {
+                item.IsEnabled = false;
+                item.Text += Loc.Get("Cleanup_NeedsAdmin");
+            }
+            item.Click += async (_, _) => await TriggerCleanupAsync(kind);
+            cleanupMenu.Items.Add(item);
+        }
+        cleanupButton = new SplitButton
         {
             Content = new StackPanel
             {
                 Orientation = Orientation.Horizontal,
                 Spacing = 6,
-                Children = { new FontIcon { Glyph = "\uE9F5", FontSize = 12 }, new TextBlock { Text = Loc.Get("Perf_FreeUp"), FontSize = 12 } }
+                Children = { new FontIcon { Glyph = "\uE74D", FontSize = 13 }, new TextBlock { Text = Loc.Get("Perf_FreeUp"), FontSize = 12 } }
             },
-            Padding = new Thickness(10, 5, 10, 6),
+            Flyout = cleanupMenu,
             VerticalAlignment = VerticalAlignment.Center
         };
-        cleanupButton.Click += async (_, _) => await TriggerCleanupAsync("Standby");
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(cleanupButton, Loc.Get("Perf_FreeUp"));
+        cleanupButton.Click += async (_, _) => await TriggerCleanupAsync(null);
         Grid.SetColumn(cleanupButton, 2);
         header.Children.Add(cleanupButton);
 
@@ -174,10 +187,19 @@ public sealed class SystemPage : Page
         }
     }
 
-    public async Task TriggerCleanupAsync(string kind)
+    public async Task TriggerCleanupAsync(string? kind)
     {
         ShowSection(MemorySection);
-        if (performancePage is not null) await performancePage.TriggerCleanupAsync(kind);
+        if (performancePage is null) return;
+        cleanupButton.IsEnabled = false;
+        try
+        {
+            await performancePage.TriggerCleanupAsync(kind, XamlRoot);
+        }
+        finally
+        {
+            cleanupButton.IsEnabled = true;
+        }
     }
 
     private void OnUpdated(MonitorSnapshot snapshot)
