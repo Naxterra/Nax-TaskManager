@@ -42,6 +42,8 @@ public sealed partial class ProcessesPage : Page
         flatMode = App.Settings.ProcessFlatView;
         ByAppMode.IsChecked = !flatMode;
         FlatMode.IsChecked = flatMode;
+        ByAppMode.Content = Loc.F("Proc_ByAppCount", 0);
+        FlatMode.Content = Loc.F("Proc_AllCount", 0);
         RulesOnlyPill.Content = Loc.Get("Processes_FilterRules");
         CpuTile.Caption = Loc.Get("Tile_Cpu");
         MemoryTile.Caption = Loc.Get("Tile_Memory");

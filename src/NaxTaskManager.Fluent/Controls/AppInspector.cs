@@ -848,7 +848,7 @@ public sealed class AppInspector : Grid
         grid.Children.Add(control);
 
         var border = new Border { Padding = new Thickness(10, 8, 10, 8), CornerRadius = new CornerRadius(8) };
-        border.SetResourceReference(BackgroundProperty, "SurfaceRaisedBrush");
+        border.SetResourceReference(Border.BackgroundProperty, "SurfaceRaisedBrush");
         border.Child = grid;
         return border;
     }
@@ -888,7 +888,7 @@ public sealed class AppInspector : Grid
     private static void AddMetricCell(Grid grid, int row, int col, string label, TextBlock value)
     {
         var cell = new Border { Padding = new Thickness(10, 8, 10, 8), CornerRadius = new CornerRadius(8) };
-        cell.SetResourceReference(BackgroundProperty, "SurfaceRaisedBrush");
+        cell.SetResourceReference(Border.BackgroundProperty, "SurfaceRaisedBrush");
         var stack = new StackPanel { Spacing = 2 };
         var lbl = new TextBlock { Text = label, FontSize = 11 };
         lbl.SetResourceReference(TextBlock.ForegroundProperty, "TextFillColorSecondaryBrush");
@@ -917,8 +917,8 @@ public sealed class AppInspector : Grid
             BorderThickness = new Thickness(1),
             Child = child
         };
-        border.SetResourceReference(BackgroundProperty, "SurfaceBrush");
-        border.SetResourceReference(BorderBrushProperty, "SurfaceStrokeBrush");
+        border.SetResourceReference(Border.BackgroundProperty, "SurfaceBrush");
+        border.SetResourceReference(Border.BorderBrushProperty, "SurfaceStrokeBrush");
         return border;
     }
 }

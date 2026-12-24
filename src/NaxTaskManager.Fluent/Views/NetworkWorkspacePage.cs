@@ -128,8 +128,8 @@ public sealed class NetworkWorkspacePage : Page
                     BorderThickness = new Thickness(1),
                     Child = blockedView
                 };
-                blockedCard.SetResourceReference(BackgroundProperty, "SurfaceBrush");
-                blockedCard.SetResourceReference(BorderBrushProperty, "SurfaceStrokeBrush");
+                blockedCard.SetResourceReference(Border.BackgroundProperty, "SurfaceBrush");
+                blockedCard.SetResourceReference(Border.BorderBrushProperty, "SurfaceStrokeBrush");
             }
             target = blockedCard;
         }

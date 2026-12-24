@@ -109,8 +109,8 @@
 
                 <!-- Compact filter pills instead of nested tabs -->
                 <StackPanel Orientation="Horizontal" Spacing="6" Padding="10,8,10,8" Background="{ThemeResource SurfaceRaisedBrush}" CornerRadius="10,10,0,0">
-                    <ToggleButton x:Uid="ProcessesPage_29" x:Name="ByAppMode" Content="By app" IsChecked="True" Padding="11,4,11,5" CornerRadius="14" FontSize="12" Click="ModePill_Click" />
-                    <ToggleButton x:Uid="ProcessesPage_30" x:Name="FlatMode" Content="All processes" Padding="11,4,11,5" CornerRadius="14" FontSize="12" Click="ModePill_Click" />
+                    <ToggleButton x:Name="ByAppMode" Content="By app" IsChecked="True" Padding="11,4,11,5" CornerRadius="14" FontSize="12" Click="ModePill_Click" />
+                    <ToggleButton x:Name="FlatMode" Content="All processes" Padding="11,4,11,5" CornerRadius="14" FontSize="12" Click="ModePill_Click" />
                     <ToggleButton x:Name="RulesOnlyPill" Content="Has rules" Padding="11,4,11,5" CornerRadius="14" FontSize="12" Click="RulesOnlyPill_Click" />
                 </StackPanel>
 

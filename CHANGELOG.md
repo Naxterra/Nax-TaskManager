@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.0-alpha.57 - 2026-12-25
+
+- **Fixed startup crash in App Inspector, Blocked log card, and Processes view.** Qualified `Border.BackgroundProperty` and `Border.BorderBrushProperty` in `AppInspector` and `NetworkWorkspacePage` so WinUI 3 `SetResourceReference` never passes `Panel`/`Control` dependency properties to `Border` elements, and removed the legacy `.Text` `x:Uid` bindings from `ProcessesPage` filter `ToggleButton` controls.
+
 ## 2.0.0-alpha.56 - 2026-12-25
 
 - **Simplified Fluent workspace navigation.** Consolidated nine sidebar pages into four primary workspaces (System, Processes, Network, and Autoruns, plus Settings) with Mica backdrop, slimmer single-line page headers, and inline filter pills replacing nested tab bars. System unifies Overview, CPU, Memory (with Memory Tuning folded into a collapsible Expander), Disk, and an exception-based attention strip; Network unifies live connections, 30-day history (Today, 7 days, 30 days), blocked connections, and per-app rules behind a single time-scope bar; Processes adds a `Has rules` filter pill; and Autoruns unifies Startup apps, Background apps, and Scheduled tasks with live count pills.
