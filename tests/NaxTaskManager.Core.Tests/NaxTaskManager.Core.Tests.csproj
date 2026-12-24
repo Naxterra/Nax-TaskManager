@@ -14,6 +14,7 @@
     <Compile Include="../../src/NaxTaskManager.Fluent/Services/SearchableListLoader.cs" Link="SearchableListLoader.cs" />
     <Compile Include="../../src/NaxTaskManager.Fluent/Services/NetworkSortState.cs" Link="NetworkSortState.cs" />
     <Compile Include="../../src/NaxTaskManager.Fluent/Services/ColumnOrderState.cs" Link="ColumnOrderState.cs" />
+    <Compile Include="../../src/NaxTaskManager.Fluent/Services/CommandPalette.cs" Link="CommandPalette.cs" />
     <ProjectReference Include="../../src/NaxTaskManager.Core/NaxTaskManager.Core.csproj" />
   </ItemGroup>
 </Project>

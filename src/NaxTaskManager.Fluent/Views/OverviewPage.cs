@@ -12,7 +12,8 @@ namespace NaxTaskManager.Fluent.Views;
 /// <summary>Live system overview; all figures come from the monitor's shared snapshots.</summary>
 public sealed partial class OverviewPage : Page
 {
-    private readonly StackPanel root = new() { Spacing = 18, Padding = new Thickness(28, 20, 28, 24) };
+    private readonly StackPanel root = new() { Spacing = 16, Padding = new Thickness(24, 16, 24, 20) };
+    private readonly Grid headerGrid;
     private readonly TextBlock summary = Text("", 13, secondary: true), live = Text("", 11), uptime = Text("", 12, secondary: true);
     private readonly TextBlock memoryValue = Text("", 30, strong: true), memoryDetail = Text("", 12, secondary: true);
     private readonly TextBlock availableValue = Text("", 13, strong: true), committedValue = Text("", 13, strong: true), kernelValue = Text("", 13, strong: true);
@@ -32,6 +33,7 @@ public sealed partial class OverviewPage : Page
         InitializeComponent();
         NavigationCacheMode = NavigationCacheMode.Required;
         var header = new Grid { Margin = new Thickness(0, 0, 0, 4), ColumnSpacing = 18 };
+        headerGrid = header;
         header.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) }); header.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         var titles = new StackPanel { Spacing = 5 };
         var eyebrow = Text(Loc.Get("Design_Eyebrow"), 10, strong: true); eyebrow.CharacterSpacing = 140; eyebrow.SetResourceReference(TextBlock.ForegroundProperty, "BrandBrush");
@@ -74,6 +76,12 @@ public sealed partial class OverviewPage : Page
         SizeChanged += (_, e) => Layout(e.NewSize.Width);
         Loaded += (_, _) => { App.Monitor.Updated -= Update; App.Monitor.Updated += Update; if (App.Monitor.Latest is { } snapshot) Update(snapshot); };
         Unloaded += (_, _) => App.Monitor.Updated -= Update;
+    }
+
+    public void SetEmbedded(bool embedded)
+    {
+        headerGrid.Visibility = embedded ? Visibility.Collapsed : Visibility.Visible;
+        root.Padding = embedded ? new Thickness(24, 8, 24, 20) : new Thickness(24, 16, 24, 20);
     }
 
 

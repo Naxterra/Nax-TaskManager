@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.0-alpha.56 - 2026-12-25
+
+- **Simplified Fluent workspace navigation.** Consolidated nine sidebar pages into four primary workspaces (System, Processes, Network, and Autoruns, plus Settings) with Mica backdrop, slimmer single-line page headers, and inline filter pills replacing nested tab bars. System unifies Overview, CPU, Memory (with Memory Tuning folded into a collapsible Expander), Disk, and an exception-based attention strip; Network unifies live connections, 30-day history (Today, 7 days, 30 days), blocked connections, and per-app rules behind a single time-scope bar; Processes adds a `Has rules` filter pill; and Autoruns unifies Startup apps, Background apps, and Scheduled tasks with live count pills.
+- **Universal App Inspector drawer.** Added a slide-over App Inspector hosted by the main window and accessible from any workspace or the Command Palette. It displays live CPU, RAM, GPU VRAM, and network metrics alongside inline controls for End task, Efficiency mode, whole-app firewall blocking, quick network presets, RAM cap and memory priority, and matching startup entries, background permissions, and scheduled tasks.
+- **Global Command Palette (`Ctrl+K`).** Upgraded the TitleBar search box into an interactive Command Palette that filters the current list while suggesting instant quick actions (standby cleanup, working-set trim, pause/resume, blocked connections, rules, and workspace navigation), running apps, and offline apps with saved rules.
+
 ## 2.0.0-alpha.55 - 2026-12-20
 
 - **Delete startup entries and background app registrations.** Extended the Delete toolbar button, row context menu, and `Delete` key shortcut on the Startup apps page from Scheduled tasks to Startup apps (Run registry keys and startup folder files, with `StartupApproved` cleanup and `--startup-delete` elevated helper support for all-users entries) and registry-backed Background apps (removing the per-user `BackgroundAccessApplications` registration without uninstalling the app), each behind an explicit confirmation dialog while keeping packaged manifest entries and policy-locked items protected.

@@ -1055,4 +1055,54 @@ This permanently removes the startup entry so the program no longer starts with 
 
 This removes the app's registration from Windows background app settings. The installed app itself is not uninstalled.</value></data>
   <data name="BgApps_NotDeleted" xml:space="preserve"><value>Background app entry "{0}" was not deleted</value></data>
+  <data name="Nav_System" xml:space="preserve"><value>System</value></data>
+  <data name="Nav_Autoruns" xml:space="preserve"><value>Autoruns</value></data>
+  <data name="Nav_Processes" xml:space="preserve"><value>Processes</value></data>
+  <data name="Nav_Network" xml:space="preserve"><value>Network</value></data>
+  <data name="System_PillOverview" xml:space="preserve"><value>Overview</value></data>
+  <data name="System_PillDisk" xml:space="preserve"><value>Disk</value></data>
+  <data name="Network_ScopeLive" xml:space="preserve"><value>Live</value></data>
+  <data name="Network_ScopeToday" xml:space="preserve"><value>Today</value></data>
+  <data name="Network_ScopeWeek" xml:space="preserve"><value>7 days</value></data>
+  <data name="Network_ScopeMonth" xml:space="preserve"><value>30 days</value></data>
+  <data name="Processes_FilterRules" xml:space="preserve"><value>Has rules</value></data>
+  <data name="Autoruns_ChipStartup" xml:space="preserve"><value>Startup</value></data>
+  <data name="Autoruns_ChipBackground" xml:space="preserve"><value>Background</value></data>
+  <data name="Autoruns_ChipTask" xml:space="preserve"><value>Task</value></data>
+  <data name="Inspector_Open" xml:space="preserve"><value>Inspect</value></data>
+  <data name="Inspector_Close" xml:space="preserve"><value>Close inspector</value></data>
+  <data name="Inspector_UnknownApp" xml:space="preserve"><value>Application</value></data>
+  <data name="Inspector_LiveSection" xml:space="preserve"><value>Live activity</value></data>
+  <data name="Inspector_LiveMeta" xml:space="preserve"><value>{0} processes (PID {1}) · {2} connections</value></data>
+  <data name="Inspector_EfficiencyLabel" xml:space="preserve"><value>Efficiency mode</value></data>
+  <data name="Inspector_EfficiencyOn" xml:space="preserve"><value>Efficiency: On</value></data>
+  <data name="Inspector_NetworkSection" xml:space="preserve"><value>Network &amp; firewall</value></data>
+  <data name="Inspector_NetBlocked" xml:space="preserve"><value>All network access is blocked for this app.</value></data>
+  <data name="Inspector_NetCustom" xml:space="preserve"><value>Custom network rules are active.</value></data>
+  <data name="Inspector_NetOpen" xml:space="preserve"><value>Network access is open (no restrictions).</value></data>
+  <data name="Inspector_PresetAllow" xml:space="preserve"><value>Allow all</value></data>
+  <data name="Inspector_AdvancedRules" xml:space="preserve"><value>Advanced rules...</value></data>
+  <data name="Inspector_MemorySection" xml:space="preserve"><value>Memory limit &amp; priority</value></data>
+  <data name="Inspector_MemoryLimit" xml:space="preserve"><value>RAM cap</value></data>
+  <data name="Inspector_MemoryPriority" xml:space="preserve"><value>Memory priority</value></data>
+  <data name="Inspector_NoLimit" xml:space="preserve"><value>No limit</value></data>
+  <data name="Inspector_PriorityDefault" xml:space="preserve"><value>Default</value></data>
+  <data name="Inspector_PriorityNormal" xml:space="preserve"><value>5 (Normal)</value></data>
+  <data name="Inspector_PriorityVeryLow" xml:space="preserve"><value>1 (Very low)</value></data>
+  <data name="Inspector_ApplyMemoryRule" xml:space="preserve"><value>Apply memory rule</value></data>
+  <data name="Inspector_AutorunsSection" xml:space="preserve"><value>Autoruns &amp; background</value></data>
+  <data name="Inspector_NoAutoruns" xml:space="preserve"><value>No startup entries, background permissions, or scheduled tasks found for this app.</value></data>
+  <data name="Inspector_SavedBlocked" xml:space="preserve"><value>App network access blocked.</value></data>
+  <data name="Inspector_SavedUnblocked" xml:space="preserve"><value>App network block removed.</value></data>
+  <data name="Inspector_SavedPreset" xml:space="preserve"><value>Network preset applied.</value></data>
+  <data name="Inspector_SavedMemory" xml:space="preserve"><value>Memory rule saved.</value></data>
+  <data name="Palette_Placeholder" xml:space="preserve"><value>Search apps, actions, or PID (Ctrl+K)</value></data>
+  <data name="Palette_ActionMemory" xml:space="preserve"><value>Memory action</value></data>
+  <data name="Palette_ActionMonitor" xml:space="preserve"><value>Monitoring action</value></data>
+  <data name="Palette_ActionNetwork" xml:space="preserve"><value>Network action</value></data>
+  <data name="Palette_BlockedAction" xml:space="preserve"><value>Blocked connections</value></data>
+  <data name="Palette_Workspace" xml:space="preserve"><value>Workspace</value></data>
+  <data name="Palette_Pause" xml:space="preserve"><value>Pause monitoring</value></data>
+  <data name="Palette_Resume" xml:space="preserve"><value>Resume monitoring</value></data>
+  <data name="Palette_Settings" xml:space="preserve"><value>Settings</value></data>
 </root>

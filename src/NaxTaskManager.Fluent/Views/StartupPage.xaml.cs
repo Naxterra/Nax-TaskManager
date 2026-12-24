@@ -44,6 +44,8 @@ public sealed partial class StartupPage : Page
 
         ShowSystemAppsCheck.IsChecked = BackgroundViewModel.ShowSystemApps;
         ShowWindowsTasksCheck.IsChecked = TasksViewModel.ShowWindowsTasks;
+        AutorunsTitle.Text = Loc.Get("Nav_Autoruns");
+        InspectButton.Label = Loc.Get("Inspector_Open");
         PermAlwaysItem.Text = Loc.Get("BgApps_Always");
         PermOptimizedItem.Text = Loc.Get("BgApps_PowerOptimized");
         PermNeverItem.Text = Loc.Get("BgApps_Never");
@@ -94,12 +96,9 @@ public sealed partial class StartupPage : Page
         updatingSection = true;
         try
         {
-            SectionSelector.SelectedItem = activeSection switch
-            {
-                BackgroundSection => BackgroundSectionItem,
-                TasksSection => TasksSectionItem,
-                _ => StartupSectionItem
-            };
+            StartupSectionItem.IsChecked = activeSection == StartupSection;
+            BackgroundSectionItem.IsChecked = activeSection == BackgroundSection;
+            TasksSectionItem.IsChecked = activeSection == TasksSection;
         }
         finally
         {
@@ -120,13 +119,23 @@ public sealed partial class StartupPage : Page
         UpdateCommands();
     }
 
-    private void SectionSelector_SelectionChanged(SelectorBar sender, SelectorBarSelectionChangedEventArgs args)
+    private void SectionPill_Click(object sender, RoutedEventArgs e)
     {
-        if (updatingSection || sender.SelectedItem is not SelectorBarItem { Tag: string tag }) return;
+        if (updatingSection || sender is not FrameworkElement { Tag: string tag }) return;
         activeSection = tag;
         App.Settings.StartupSection = tag;
         ApplySectionSelection();
         RestoreSelection();
+    }
+
+    private void Inspect_Click(object sender, RoutedEventArgs e)
+    {
+        if (activeSection == StartupSection && SelectedStartup is { } s)
+            App.Window.InspectApp(s.ExecutablePath, s.DisplayName, packageFamily: s.PackageFamily);
+        else if (activeSection == BackgroundSection && SelectedBackground is { } b)
+            App.Window.InspectApp(b.ExecutablePath, b.DisplayName, packageFamily: b.PackageFamilyName);
+        else if (activeSection == TasksSection && SelectedTask is { } t)
+            App.Window.InspectApp(t.ExecutablePath, t.Name);
     }
 
     private void OnSearchChanged()
@@ -178,9 +187,9 @@ public sealed partial class StartupPage : Page
 
     private void UpdateTabLabels()
     {
-        StartupSectionItem.Text = Loc.F("Startup_TabStartupCount", ViewModel.TotalCount);
-        BackgroundSectionItem.Text = Loc.F("Startup_TabBackgroundCount", BackgroundViewModel.VisibleTotalCount);
-        TasksSectionItem.Text = Loc.F("Startup_TabTasksCount", TasksViewModel.VisibleTotalCount);
+        StartupSectionItem.Content = Loc.F("Startup_TabStartupCount", ViewModel.TotalCount);
+        BackgroundSectionItem.Content = Loc.F("Startup_TabBackgroundCount", BackgroundViewModel.VisibleTotalCount);
+        TasksSectionItem.Content = Loc.F("Startup_TabTasksCount", TasksViewModel.VisibleTotalCount);
     }
 
     private void UpdateSummary()
@@ -254,6 +263,7 @@ public sealed partial class StartupPage : Page
             Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(ToggleButton, ToggleLabel.Text);
             ToggleIcon.Glyph = app is { Enabled: false } ? "\uE768" : "\uE7E8";
             bool hasPath = app is not null && app.ExecutablePath.Length > 0;
+            InspectButton.IsEnabled = hasPath || (app is not null && app.PackageFamily.Length > 0);
             OpenLocationButton.IsEnabled = PropertiesButton.IsEnabled = hasPath;
             CopyCommandButton.IsEnabled = app is not null;
             CopyCommandButton.Label = Loc.Get("Startup_CopyCommand");
@@ -271,6 +281,7 @@ public sealed partial class StartupPage : Page
             PermNeverItem.IsChecked = app?.EffectivePermission == BackgroundAppPermission.Never;
             bool hasLocation = app is not null && (app.ExecutablePath.Length > 0 || app.InstallLocation.Length > 0);
             bool hasExe = app is not null && app.ExecutablePath.Length > 0;
+            InspectButton.IsEnabled = app is not null;
             OpenLocationButton.IsEnabled = hasLocation;
             PropertiesButton.IsEnabled = hasExe;
             CopyCommandButton.IsEnabled = app is not null;
@@ -285,6 +296,7 @@ public sealed partial class StartupPage : Page
             Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(ToggleButton, ToggleLabel.Text);
             ToggleIcon.Glyph = task is { Enabled: false } ? "\uE768" : "\uE7E8";
             bool hasPath = task is not null && task.ExecutablePath.Length > 0;
+            InspectButton.IsEnabled = hasPath;
             OpenLocationButton.IsEnabled = PropertiesButton.IsEnabled = hasPath;
             CopyCommandButton.IsEnabled = task is not null;
             CopyCommandButton.Label = Loc.Get("Startup_CopyCommand");

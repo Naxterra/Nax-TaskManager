@@ -2,7 +2,7 @@ using NaxTaskManager.Fluent.Controls;
 using NaxTaskManager.Fluent.Services;
 using NaxTaskManager.Fluent.Views;
 using Microsoft.UI;
-using Microsoft.UI.Input;
+using Microsoft.UI.Composition.SystemBackdrops;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -17,26 +17,37 @@ namespace NaxTaskManager.Fluent;
 
 public sealed partial class MainWindow : Window
 {
-    private OverviewPage? overview;
-    private PerformancePage? performancePage;
-    private RulesPage? rulesPage;
+    private SystemPage? systemPage;
+    private NetworkWorkspacePage? networkWorkspace;
     private readonly PageSearchState pageSearch = new();
+    private string currentTag = "System";
+
     private static readonly Dictionary<string, Type> Pages = new()
     {
-        ["Overview"] = typeof(OverviewPage),
+        ["System"] = typeof(SystemPage),
         ["Processes"] = typeof(ProcessesPage),
-        ["Performance"] = typeof(PerformancePage),
-        ["Rules"] = typeof(RulesPage),
-        ["Network"] = typeof(NetworkPage),
-        ["Disk"] = typeof(DiskPage),
-        ["History"] = typeof(HistoryPage),
-        ["Startup"] = typeof(StartupPage),
+        ["Network"] = typeof(NetworkWorkspacePage),
+        ["Autoruns"] = typeof(StartupPage),
         ["Settings"] = typeof(SettingsPage)
     };
 
     public MainWindow()
     {
         InitializeComponent();
+        try
+        {
+            SystemBackdrop = new MicaBackdrop { Kind = MicaKind.BaseAlt };
+        }
+        catch
+        {
+            // Fall back to solid AppBackgroundBrush on environments without Mica support.
+        }
+
+        NavSystemItem.Content = Loc.Get("Nav_System");
+        NavAutorunsItem.Content = Loc.Get("Nav_Autoruns");
+        SearchBox.PlaceholderText = Loc.Get("Palette_Placeholder");
+        Inspector.CloseRequested += CloseInspector;
+
         Navigation.DisplayModeChanged += (_, _) => UpdateNavigationChrome();
         Navigation.Loaded += (_, _) => UpdateNavigationChrome();
         Navigation.PaneOpened += (_, _) => UpdateNavigationChrome();
@@ -58,29 +69,27 @@ public sealed partial class MainWindow : Window
             }
         };
 
-        // Limited mode lives in the pane footer card; the old bar across the top stays closed.
         ElevationBar.IsOpen = false;
         LimitedCard.Visibility = App.Monitor.IsElevated ? Visibility.Collapsed : Visibility.Visible;
         LimitedText.Text = ElevationBar.Message;
-        VersionText.Text = "v" + (System.Reflection.Assembly.GetExecutingAssembly().GetCustomAttribute<System.Reflection.AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "").Split('+')[0];
+        VersionText.Text = "v" + (Assembly.GetExecutingAssembly().GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "").Split('+')[0];
         MachineText.Text = Environment.MachineName;
         MachineStats.Text = Loc.Get("Design_Collecting");
         LiveText.Text = Loc.Get("Status_Waiting");
         SourceText.Text = Loc.Get("Status_SourceUnknown");
-        // "Replace Windows Task Manager" was on and the redirect is gone: say so instead of silently opening Windows'.
+
         TaskManagerSwitch.RememberExistingChoice();
         ReplaceLostBar.IsOpen = TaskManagerSwitch.WasRemoved;
         ReplaceLostBar.Closed += (_, args) =>
         {
             if (args.Reason == InfoBarCloseReason.CloseButton) App.Settings.ReplaceTaskManagerWanted = false;
         };
-        // Remember when the user closes the notice, so it does not reappear on every launch.
         ElevationBar.Closed += (_, args) =>
         {
             if (args.Reason == InfoBarCloseReason.CloseButton) App.Settings.HideElevationNotice = true;
         };
+
         string limitedMessage = ElevationBar.Message;
-        // A failed collection leaves the last numbers on screen: say so until a new snapshot arrives.
         void onCollectionFailed(string message)
         {
             CollectionBar.Message = Loc.F("Collection_Failed", message);
@@ -123,42 +132,60 @@ public sealed partial class MainWindow : Window
         UpdateCaptionButtons();
 
         WindowRoot.KeyboardAcceleratorPlacementMode = KeyboardAcceleratorPlacementMode.Hidden;
-        AddAccelerator(VirtualKey.Number0, () => Navigate("Overview"));
-        AddAccelerator(VirtualKey.Number1, () => Navigate("Processes"));
-        AddAccelerator(VirtualKey.Number2, () => Navigate("Performance"));
+        AddAccelerator(VirtualKey.Number1, () => Navigate("System"));
+        AddAccelerator(VirtualKey.Number2, () => Navigate("Processes"));
         AddAccelerator(VirtualKey.Number3, () => Navigate("Network"));
-        AddAccelerator(VirtualKey.Number4, () => Navigate("Disk"));
-        AddAccelerator(VirtualKey.Number5, () => Navigate("History"));
-        AddAccelerator(VirtualKey.Number6, () => Navigate("Startup"));
-        AddAccelerator(VirtualKey.Number7, () => Navigate("Rules"));
-        AddAccelerator(VirtualKey.F, () => SearchBox.Focus(FocusState.Keyboard));
-        AddAccelerator(VirtualKey.K, () => SearchBox.Focus(FocusState.Keyboard));
+        AddAccelerator(VirtualKey.Number4, () => Navigate("Autoruns"));
+        AddAccelerator(VirtualKey.F, FocusPalette);
+        AddAccelerator(VirtualKey.K, FocusPalette);
         AddAccelerator(VirtualKey.P, () => App.Monitor.Paused = !App.Monitor.Paused);
         AddAccelerator((VirtualKey)188, () => Navigate("Settings"));
 
         string[] args = Environment.GetCommandLineArgs();
         int pageIndex = Array.IndexOf(args, "--page");
-        string startPage = pageIndex >= 0 && pageIndex + 1 < args.Length ? args[pageIndex + 1] : "Overview";
-        // The Memory page is now a section of the Performance page.
-        if (startPage == "Memory")
+        string startPage = pageIndex >= 0 && pageIndex + 1 < args.Length ? args[pageIndex + 1] : "System";
+        NavigateInitialPage(startPage);
+    }
+
+    public bool IsInspectorOpen => Inspector.Visibility == Visibility.Visible;
+    public event Action<bool>? InspectorVisibilityChanged;
+
+    public void InspectApp(string? executablePath, string? displayName = null, string? groupKey = null, string? packageFamily = null, IReadOnlyList<(int Pid, long CreateTime)>? explicitProcesses = null)
+    {
+        Inspector.Inspect(executablePath, displayName, groupKey, packageFamily, explicitProcesses);
+        bool changed = Inspector.Visibility != Visibility.Visible;
+        Inspector.Visibility = Visibility.Visible;
+        if (changed) InspectorVisibilityChanged?.Invoke(true);
+    }
+
+    public void CloseInspector()
+    {
+        bool changed = Inspector.Visibility != Visibility.Collapsed;
+        Inspector.Visibility = Visibility.Collapsed;
+        if (changed) InspectorVisibilityChanged?.Invoke(false);
+    }
+
+    private void FocusPalette()
+    {
+        SearchBox.Focus(FocusState.Keyboard);
+        UpdatePaletteSuggestions(SearchBox.Text);
+        SearchBox.IsSuggestionListOpen = true;
+    }
+
+    private void NavigateInitialPage(string startPage)
+    {
+        if (startPage == "Settings")
         {
-            App.Settings.PerformanceSection = PerformancePage.MemorySection;
-            startPage = "Performance";
+            Navigation.Loaded += (_, _) => Navigation.SelectedItem = Navigation.SettingsItem;
+            return;
         }
-        else if (startPage is StartupPage.BackgroundSection or StartupPage.TasksSection)
-        {
-            App.Settings.StartupSection = startPage;
-            startPage = "Startup";
-        }
-        // The settings entry only exists once the NavigationView template has loaded.
-        if (startPage == "Settings") Navigation.Loaded += (_, _) => Navigation.SelectedItem = Navigation.SettingsItem;
-        else if (!TryNavigate(startPage))
+        NavigatePage(startPage);
+        if (Navigation.SelectedItem is null && Navigation.MenuItems.Count > 0)
         {
             Navigation.SelectedItem = Navigation.MenuItems[0];
         }
     }
 
-    /// <summary>The strip at the bottom: whether the numbers are live and which process measures them.</summary>
     private void UpdateStatusStrip(Core.Monitoring.MonitorSnapshot snapshot)
     {
         MachineStats.Text = Loc.F("Design_MachineStats", Format.WholePercent(snapshot.System.CpuPercent), Format.WholePercent(snapshot.System.Memory.LoadPercent));
@@ -192,43 +219,58 @@ public sealed partial class MainWindow : Window
         AppWindow.TitleBar.ButtonPressedBackgroundColor = dark ? Windows.UI.Color.FromArgb(40, 255, 255, 255) : Windows.UI.Color.FromArgb(40, 0, 0, 0);
     }
 
-    /// <summary>Opens a page by its tag; "Memory" and "Tuning" open those sections of the Performance page.</summary>
+    /// <summary>Routes both consolidated workspace tags and legacy page/section names cleanly.</summary>
     public void NavigatePage(string tag, string? search = null)
     {
-        if (tag is "Memory" or "Tuning" or "Cpu")
+        if (tag is "Overview" or "Performance" or "Memory" or "Tuning" or "Cpu" or "Disk")
         {
-            Navigate("Performance", search);
-            if (ContentFrame.Content is PerformancePage page) page.ShowSection(tag);
+            string section = tag == "Performance" ? App.Settings.PerformanceSection : tag;
+            Navigate("System", search);
+            if (ContentFrame.Content is SystemPage page) page.ShowSection(section);
             return;
         }
-        if (tag is StartupPage.BackgroundSection or StartupPage.TasksSection)
+        if (tag is "History" or "Rules" or "Blocked")
         {
-            Navigate("Startup", search);
-            if (ContentFrame.Content is StartupPage page) page.ShowSection(tag);
+            string scope = tag switch
+            {
+                "History" => NetworkWorkspacePage.TodayScope,
+                "Rules" => NetworkWorkspacePage.RulesScope,
+                _ => NetworkWorkspacePage.BlockedScope
+            };
+            Navigate("Network", search);
+            if (ContentFrame.Content is NetworkWorkspacePage page) page.ShowScope(scope);
+            return;
+        }
+        if (tag is "Startup" or StartupPage.BackgroundSection or StartupPage.TasksSection)
+        {
+            string section = tag == "Startup" ? StartupPage.StartupSection : tag;
+            App.Settings.StartupSection = section;
+            Navigate("Autoruns", search);
+            if (ContentFrame.Content is StartupPage page) page.ShowSection(section);
             return;
         }
         Navigate(tag, search);
     }
 
-    /// <summary>Opens the Rules page with one app's rules.</summary>
+    /// <summary>Opens the Network workspace on the Rules view focused on one app.</summary>
     public void ShowRules(string path)
     {
-        Navigate("Rules");
-        if (ContentFrame.Content is RulesPage page) page.ShowApp(path);
+        Navigate("Network");
+        if (ContentFrame.Content is NetworkWorkspacePage page) page.ShowRules(path);
     }
 
-    /// <summary>Opens the Startup page on the Background apps tab, optionally focusing one packaged app.</summary>
+    /// <summary>Opens Autoruns on the Background apps filter, optionally focusing one packaged app.</summary>
     public void ShowBackgroundApps(string? packageFamily = null)
     {
-        Navigate("Startup", "");
+        Navigate("Autoruns", "");
         if (ContentFrame.Content is StartupPage page) page.ShowSection(StartupPage.BackgroundSection, packageFamily);
     }
 
-    /// <summary>Opens the blocked log on the Rules page.</summary>
+    /// <summary>Opens the blocked connections log in the Network workspace.</summary>
     public void ShowBlockedLog()
     {
-        Navigate("Rules");
-        if (ContentFrame.Content is RulesPage page) page.ShowBlocked();
+        Navigate("Network");
+        if (ContentFrame.Content is NetworkWorkspacePage page) page.ShowBlocked();
     }
 
     /// <summary>Opens the Processes page with every app, largest first by the given column.</summary>
@@ -238,21 +280,24 @@ public sealed partial class MainWindow : Window
         if (ContentFrame.Content is ProcessesPage page) page.ShowSorted(column);
     }
 
-    /// <summary>Opens the Network page with all apps, the busiest first.</summary>
+    /// <summary>Opens the Network workspace on Live with all apps, busiest first.</summary>
     public void ShowNetworkBusiest()
     {
         Navigate("Network", "");
-        if (ContentFrame.Content is NetworkPage page) page.ShowBusiest();
+        if (ContentFrame.Content is NetworkWorkspacePage page) page.ShowBusiest();
     }
 
     private void UpdateNavigationChrome()
     {
-        // Footer cards need the expanded pane; in the icon rail they would wrap into very tall strips.
         bool expanded = Navigation.DisplayMode == NavigationViewDisplayMode.Expanded && Navigation.IsPaneOpen;
         BrandPanel.Visibility = PaneFooterContent.Visibility = expanded ? Visibility.Visible : Visibility.Collapsed;
     }
 
-    internal string SearchForPage(string page) => pageSearch.GetForPage(page);
+    internal string SearchForPage(string page)
+    {
+        if (page == "Startup") return pageSearch.GetForPage("Autoruns");
+        return pageSearch.GetForPage(page);
+    }
 
     public void SetSearch(string text)
     {
@@ -261,16 +306,16 @@ public sealed partial class MainWindow : Window
         SearchBox.Text = pageSearch.Text;
     }
 
-    public void ShowProcess(NaxTaskManager.Core.Monitoring.ProcessSample process)
+    public void ShowProcess(Core.Monitoring.ProcessSample process)
     {
         Navigate("Processes", "");
         if (ContentFrame.Content is ProcessesPage page) page.ShowProcess(process);
     }
 
-    public void ShowAppNetwork(NaxTaskManager.Core.Monitoring.ProcessSample process)
+    public void ShowAppNetwork(Core.Monitoring.ProcessSample process)
     {
         Navigate("Network", "");
-        if (ContentFrame.Content is NetworkPage page) page.ShowApp(process);
+        if (ContentFrame.Content is NetworkWorkspacePage page) page.ShowApp(process);
     }
 
     private void Navigate(string tag, string? search = null) => TryNavigate(tag, search);
@@ -301,17 +346,15 @@ public sealed partial class MainWindow : Window
 
     private void Navigation_SelectionChanged(NavigationView sender, NavigationViewSelectionChangedEventArgs args)
     {
-        string tag = args.IsSettingsSelected ? "Settings" : (args.SelectedItemContainer?.Tag as string ?? "Overview");
+        string tag = args.IsSettingsSelected ? "Settings" : (args.SelectedItemContainer?.Tag as string ?? "System");
         currentTag = tag;
-        // The destination must see its own query during Loaded, including when it is a cached page.
         SetSearch(pageSearch.Select(tag));
         if (Pages.TryGetValue(tag, out Type? page) && ContentFrame.Content?.GetType() != page)
         {
             try
             {
-                if (tag == "Overview") ContentFrame.Content = overview ??= new OverviewPage();
-                else if (tag == "Performance") ContentFrame.Content = performancePage ??= new PerformancePage();
-                else if (tag == "Rules") ContentFrame.Content = rulesPage ??= new RulesPage();
+                if (tag == "System") ContentFrame.Content = systemPage ??= new SystemPage();
+                else if (tag == "Network") ContentFrame.Content = networkWorkspace ??= new NetworkWorkspacePage();
                 else
                 {
                     ContentFrame.Navigate(page, null, new EntranceNavigationTransitionInfo());
@@ -326,28 +369,102 @@ public sealed partial class MainWindow : Window
         }
     }
 
-    /// <summary>The page shown now, so typing in the search box on a page without a list can open Processes.</summary>
-    private string currentTag = "Overview";
-
     private void AppTitleBar_PaneToggleRequested(TitleBar sender, object args)
     {
         Navigation.IsPaneOpen = !Navigation.IsPaneOpen;
         UpdateNavigationChrome();
     }
 
+    // ===== Global Command Palette =====
+
+    private CommandPaletteItem[] BuildPaletteCommands()
+    {
+        return
+        [
+            new("cmd:standby", Loc.Get("Perf_ClearStandby"), Loc.Get("Palette_ActionMemory"), CommandItemKind.Action, "\uE81E", Keywords: "standby ram cache free memory trim"),
+            new("cmd:trim", Loc.Get("Perf_Trim"), Loc.Get("Palette_ActionMemory"), CommandItemKind.Action, "\uE9F5", Keywords: "trim working set ram memory free"),
+            new("cmd:pause", App.Monitor.Paused ? Loc.Get("Palette_Resume") : Loc.Get("Palette_Pause"), Loc.Get("Palette_ActionMonitor"), CommandItemKind.Action, "\uE769", Keywords: "pause resume freeze stop"),
+            new("cmd:blocked", Loc.Get("Palette_BlockedAction"), Loc.Get("Palette_ActionNetwork"), CommandItemKind.Action, "\uE72E", Keywords: "blocked firewall drops wfp"),
+            new("cmd:rules", Loc.Get("RulesPage_Title"), Loc.Get("Palette_ActionNetwork"), CommandItemKind.Action, "\uE8D7", Keywords: "rules firewall memory limit"),
+            new("page:System", Loc.Get("Nav_System"), Loc.Get("Palette_Workspace"), CommandItemKind.Page, "\uE80F", Keywords: "overview cpu memory disk performance"),
+            new("page:Processes", Loc.Get("Nav_Processes"), Loc.Get("Palette_Workspace"), CommandItemKind.Page, "\uE9F5", Keywords: "processes apps tasks pid"),
+            new("page:Network", Loc.Get("Nav_Network"), Loc.Get("Palette_Workspace"), CommandItemKind.Page, "\uE968", Keywords: "network connections history dns"),
+            new("page:Autoruns", Loc.Get("Nav_Autoruns"), Loc.Get("Palette_Workspace"), CommandItemKind.Page, "\uE7B5", Keywords: "startup background scheduled tasks autoruns"),
+            new("page:Settings", Loc.Get("Palette_Settings"), Loc.Get("Palette_Workspace"), CommandItemKind.Page, "\uE713", Keywords: "settings language theme refresh")
+        ];
+    }
+
+    private void UpdatePaletteSuggestions(string? query)
+    {
+        var processes = App.Monitor.Latest?.Processes ?? [];
+        var rulePaths = App.Monitor.Policies.Keys
+            .Concat(App.Monitor.BlockedPaths)
+            .Concat(App.Monitor.MemoryRules.Keys)
+            .Distinct(StringComparer.OrdinalIgnoreCase);
+        SearchBox.ItemsSource = CommandPalette.Search(query, BuildPaletteCommands(), processes, rulePaths);
+    }
+
+    private void SearchBox_GotFocus(object sender, RoutedEventArgs e) => UpdatePaletteSuggestions(SearchBox.Text);
+
     private void SearchBox_TextChanged(AutoSuggestBox sender, AutoSuggestBoxTextChangedEventArgs args)
     {
+        if (args.Reason == AutoSuggestionBoxTextChangeReason.UserInput)
+        {
+            UpdatePaletteSuggestions(sender.Text);
+        }
         string destination = pageSearch.Edit(sender.Text, args.Reason == AutoSuggestionBoxTextChangeReason.UserInput);
         App.Monitor.SearchText = pageSearch.Text;
-        // The box stays usable on every page. Typing on a page without a list (Overview, Performance, Rules, Settings)
-        // opens Processes, which then shows the search at once.
         if (destination != currentTag) Navigate(destination);
+    }
+
+    private void SearchBox_QuerySubmitted(AutoSuggestBox sender, AutoSuggestBoxQuerySubmittedEventArgs args)
+    {
+        if (args.ChosenSuggestion is CommandPaletteItem chosen)
+        {
+            ExecutePaletteItem(chosen);
+        }
+    }
+
+    private void ExecutePaletteItem(CommandPaletteItem item)
+    {
+        SearchBox.IsSuggestionListOpen = false;
+        if (item.Kind == CommandItemKind.App)
+        {
+            InspectApp(item.TargetPath, item.Title, item.GroupKey);
+            return;
+        }
+        if (item.Id.StartsWith("page:", StringComparison.Ordinal))
+        {
+            NavigatePage(item.Id["page:".Length..]);
+            return;
+        }
+        switch (item.Id)
+        {
+            case "cmd:standby":
+                Navigate("System");
+                if (ContentFrame.Content is SystemPage s1) _ = s1.TriggerCleanupAsync("Standby");
+                break;
+            case "cmd:trim":
+                Navigate("System");
+                if (ContentFrame.Content is SystemPage s2) _ = s2.TriggerCleanupAsync("Trim");
+                break;
+            case "cmd:pause":
+                App.Monitor.Paused = !App.Monitor.Paused;
+                break;
+            case "cmd:blocked":
+                ShowBlockedLog();
+                break;
+            case "cmd:rules":
+                NavigatePage("Rules");
+                break;
+        }
     }
 
     private void SearchBox_KeyDown(object sender, KeyRoutedEventArgs e)
     {
         if (e.Key != VirtualKey.Escape) return;
         if (!string.IsNullOrEmpty(SearchBox.Text)) SetSearch("");
+        SearchBox.IsSuggestionListOpen = false;
         if (ContentFrame.Content is Control content) content.Focus(FocusState.Programmatic);
         else Navigation.Focus(FocusState.Programmatic);
         e.Handled = true;

@@ -23,13 +23,18 @@ public sealed partial class PerformancePage : Page
     private readonly Dictionary<string, FrameworkElement> panels = new();
     private readonly TextBlock stamp = Text("", 12, secondary: true);
     private readonly ScrollViewer scroll;
+    private readonly StackPanel rootPanel;
+    private readonly Grid headerGrid;
+    private readonly Expander tuningExpander;
     private int layoutMode = -1;
 
     public PerformancePage()
     {
         InitializeComponent();
-        var root = new StackPanel { Spacing = 18, Padding = new Thickness(28, 20, 28, 24) };
+        var root = new StackPanel { Spacing = 16, Padding = new Thickness(24, 16, 24, 20) };
+        rootPanel = root;
         var header = new Grid { ColumnSpacing = 16 };
+        headerGrid = header;
         header.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         header.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         var titles = new StackPanel { Spacing = 5 };
@@ -54,9 +59,22 @@ public sealed partial class PerformancePage : Page
         root.Children.Add(cleanupBar);
 
         panels[CpuSection] = BuildCpu();
-        panels[MemorySection] = BuildMemory();
-        panels[TuningSection] = BuildTuning();
-        foreach (FrameworkElement panel in panels.Values) root.Children.Add(panel);
+        FrameworkElement memoryPanel = BuildMemory();
+        FrameworkElement tuningContent = BuildTuning();
+        tuningExpander = new Expander
+        {
+            Header = Loc.Get("Perf_SectionTuning"),
+            Content = tuningContent,
+            HorizontalAlignment = HorizontalAlignment.Stretch,
+            HorizontalContentAlignment = HorizontalAlignment.Stretch,
+            IsExpanded = false
+        };
+        tuningExpander.Expanding += (_, _) => _ = ShowTuningStateAsync();
+        if (memoryPanel is StackPanel memStack) memStack.Children.Add(tuningExpander);
+        panels[MemorySection] = memoryPanel;
+        panels[TuningSection] = memoryPanel;
+        root.Children.Add(panels[CpuSection]);
+        root.Children.Add(memoryPanel);
 
         scroll = new ScrollViewer { Content = root, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled, HorizontalScrollMode = ScrollMode.Disabled, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
         Content = scroll;
@@ -90,9 +108,30 @@ public sealed partial class PerformancePage : Page
         });
     }
 
+    public void SetEmbedded(bool embedded)
+    {
+        headerGrid.Visibility = embedded ? Visibility.Collapsed : Visibility.Visible;
+        sections.Visibility = embedded ? Visibility.Collapsed : Visibility.Visible;
+        rootPanel.Padding = embedded ? new Thickness(24, 8, 24, 20) : new Thickness(24, 16, 24, 20);
+    }
+
+    public Task TriggerCleanupAsync(string kind)
+    {
+        if (!CleanupActions.TryGetValue(kind, out CleanupAction? action)) return Task.CompletedTask;
+        return RunCleanupsAsync(new[] { kind }, action.Title, action.Explanation + "\n\n" + Loc.Get("Cleanup_Note"), action.Button);
+    }
+
     /// <summary>Opens one section: CPU, memory or the memory settings.</summary>
     public void ShowSection(string section)
     {
+        if (section == TuningSection)
+        {
+            sections.SelectedItem = sections.Items.FirstOrDefault(item => Equals(item.Tag, MemorySection)) ?? sections.Items[1];
+            ShowSelected();
+            tuningExpander.IsExpanded = true;
+            _ = ShowTuningStateAsync();
+            return;
+        }
         sections.SelectedItem = sections.Items.FirstOrDefault(item => Equals(item.Tag, section)) ?? sections.Items[1];
         ShowSelected();
         scroll.ChangeView(null, 0, null, disableAnimation: true);
@@ -101,9 +140,15 @@ public sealed partial class PerformancePage : Page
     private void ShowSelected()
     {
         string section = sections.SelectedItem?.Tag as string ?? MemorySection;
-        foreach (var (tag, panel) in panels) panel.Visibility = tag == section ? Visibility.Visible : Visibility.Collapsed;
+        bool isCpu = section == CpuSection;
+        panels[CpuSection].Visibility = isCpu ? Visibility.Visible : Visibility.Collapsed;
+        panels[MemorySection].Visibility = isCpu ? Visibility.Collapsed : Visibility.Visible;
         App.Settings.PerformanceSection = section;
-        if (section == TuningSection && IsLoaded) _ = ShowTuningStateAsync();
+        if (section == TuningSection && IsLoaded)
+        {
+            tuningExpander.IsExpanded = true;
+            _ = ShowTuningStateAsync();
+        }
     }
 
     private void Arrange(double width)

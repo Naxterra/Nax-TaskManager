@@ -35,6 +35,8 @@ public sealed partial class RulesPage : Page
     private readonly StackPanel listEmpty = Ui.EmptyState("\uE8D7", "Rose", Loc.Get("RulesPage_EmptyTitle"), Loc.Get("RulesPage_Empty"));
     private readonly Border listCard, editorCard;
     private readonly Grid editorHost = new();
+    private readonly Grid rootGrid;
+    private readonly StackPanel titleStack;
     private readonly SelectorBar sections = new();
     private readonly Border logCard;
     private readonly BlockedLogView log;
@@ -46,7 +48,8 @@ public sealed partial class RulesPage : Page
     public RulesPage()
     {
         InitializeComponent();
-        var root = new Grid { Padding = new Thickness(28, 20, 28, 20), RowSpacing = 14 };
+        var root = new Grid { Padding = new Thickness(24, 16, 24, 20), RowSpacing = 12 };
+        rootGrid = root;
         root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
@@ -55,6 +58,7 @@ public sealed partial class RulesPage : Page
         header.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         header.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         var titles = new StackPanel { Spacing = 4 };
+        titleStack = titles;
         var titleRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 12 };
         titleRow.Children.Add(Ui.IconBadge("\uE8D7", "Rose", 38));
         titleRow.Children.Add(Text(Loc.Get("RulesPage_Title"), 30, strong: true));
@@ -152,6 +156,15 @@ public sealed partial class RulesPage : Page
             App.Monitor.FirewallChanged -= OnRulesChanged;
             App.Monitor.Updated -= OnUpdated;
         };
+    }
+
+    public void SetEmbedded(bool embedded)
+    {
+        sections.Visibility = embedded ? Visibility.Collapsed : Visibility.Visible;
+        if (titleStack.Children.Count > 0) titleStack.Children[0].Visibility = embedded ? Visibility.Collapsed : Visibility.Visible;
+        summary.Margin = embedded ? new Thickness(0) : new Thickness(50, 0, 0, 0);
+        damagedBar.Margin = embedded ? new Thickness(0, 4, 0, 0) : new Thickness(50, 6, 0, 0);
+        rootGrid.Padding = embedded ? new Thickness(24, 6, 24, 16) : new Thickness(24, 16, 24, 20);
     }
 
     /// <summary>Opens one app's rules; from the Processes and Network pages, the Overview and the blocked log.</summary>

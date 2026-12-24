@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Page x:Class="NaxTaskManager.Fluent.Views.ProcessesPage" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:vm="using:NaxTaskManager.Fluent.ViewModels" xmlns:controls="using:NaxTaskManager.Fluent.Controls" NavigationCacheMode="Required">
 
-    <Grid Padding="24,16,24,20">
+    <Grid Padding="24,14,24,16">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
@@ -12,20 +12,20 @@
             <ColumnDefinition Width="Auto" />
         </Grid.ColumnDefinitions>
 
-        <!-- Page header: title and summary, then the actions with "End task" as the accent button. -->
-        <Grid Margin="0,0,0,20" Grid.ColumnSpan="2">
+        <!-- Slim single-line page header -->
+        <Grid Margin="0,0,0,12" Grid.ColumnSpan="2">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" /><ColumnDefinition Width="0" />
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
-            <StackPanel VerticalAlignment="Center">
-                <StackPanel Orientation="Horizontal" Spacing="12">
-                    <Border Width="38" Height="38" CornerRadius="11" Background="{ThemeResource BadgeCpuBrush}" VerticalAlignment="Center">
-                        <FontIcon Glyph="&#xE9F5;" FontSize="19" Foreground="{ThemeResource ToneCpuBrush}" />
-                    </Border>
-                    <TextBlock x:Uid="ProcessesPage_1" Text="Processes" Style="{StaticResource PageTitleStyle}" VerticalAlignment="Center" />
+            <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                <Border Width="30" Height="30" CornerRadius="8" Background="{ThemeResource BadgeCpuBrush}" VerticalAlignment="Center">
+                    <FontIcon Glyph="&#xE9F5;" FontSize="15" Foreground="{ThemeResource ToneCpuBrush}" />
+                </Border>
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock x:Uid="ProcessesPage_1" Text="Processes" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center" />
+                    <TextBlock x:Name="SummaryText" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" Style="{StaticResource MutedTextStyle}" />
                 </StackPanel>
-                <TextBlock x:Name="SummaryText" Margin="50,0,0,0" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" Style="{StaticResource MutedTextStyle}" />
             </StackPanel>
             <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
                 <Button x:Uid="ProcessesPage_33" x:Name="EndTaskButton" AutomationProperties.Name="End task" IsEnabled="False" Click="EndTask_Click" MinWidth="120">
@@ -82,7 +82,7 @@
         </Grid>
 
         <!-- Tiles: the machine at a glance, with the last minute as a sparkline. -->
-        <Grid x:Name="Tiles" Grid.Row="1" Grid.ColumnSpan="2" ColumnSpacing="12" Margin="0,0,0,20">
+        <Grid x:Name="Tiles" Grid.Row="1" Grid.ColumnSpan="2" ColumnSpacing="10" Margin="0,0,0,12">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="*" />
@@ -107,13 +107,12 @@
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
 
-                <!-- The view switch lives in the card, like tabs over the table. -->
-                <Grid Padding="10,6,10,4" Background="{ThemeResource SurfaceRaisedBrush}" CornerRadius="10,10,0,0">
-                    <SelectorBar x:Name="ModeSelector" VerticalAlignment="Center" SelectionChanged="ModeSelector_SelectionChanged">
-                        <SelectorBarItem x:Uid="ProcessesPage_29" x:Name="ByAppMode" Text="By app" IsSelected="True" />
-                        <SelectorBarItem x:Uid="ProcessesPage_30" x:Name="FlatMode" Text="All processes" />
-                    </SelectorBar>
-                </Grid>
+                <!-- Compact filter pills instead of nested tabs -->
+                <StackPanel Orientation="Horizontal" Spacing="6" Padding="10,8,10,8" Background="{ThemeResource SurfaceRaisedBrush}" CornerRadius="10,10,0,0">
+                    <ToggleButton x:Uid="ProcessesPage_29" x:Name="ByAppMode" Content="By app" IsChecked="True" Padding="11,4,11,5" CornerRadius="14" FontSize="12" Click="ModePill_Click" />
+                    <ToggleButton x:Uid="ProcessesPage_30" x:Name="FlatMode" Content="All processes" Padding="11,4,11,5" CornerRadius="14" FontSize="12" Click="ModePill_Click" />
+                    <ToggleButton x:Name="RulesOnlyPill" Content="Has rules" Padding="11,4,11,5" CornerRadius="14" FontSize="12" Click="RulesOnlyPill_Click" />
+                </StackPanel>
 
                 <!-- ===== Grouped ("By app") layout ===== -->
                 <Grid x:Name="GroupedHeader" Grid.Row="1" Height="52" Style="{StaticResource TableHeaderStyle}" CornerRadius="0">

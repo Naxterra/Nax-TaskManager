@@ -1055,4 +1055,54 @@ Dadurch wird der Autostart-Eintrag dauerhaft entfernt, sodass das Programm nicht
 
 Dadurch wird der Eintrag der App aus den Windows-Hintergrundberechtigungen entfernt. Die installierte App selbst wird nicht deinstalliert.</value></data>
   <data name="BgApps_NotDeleted" xml:space="preserve"><value>Hintergrund-App-Eintrag „{0}“ wurde nicht gelöscht</value></data>
+  <data name="Nav_System" xml:space="preserve"><value>System</value></data>
+  <data name="Nav_Autoruns" xml:space="preserve"><value>Autostart &amp; Aufgaben</value></data>
+  <data name="Nav_Processes" xml:space="preserve"><value>Prozesse</value></data>
+  <data name="Nav_Network" xml:space="preserve"><value>Netzwerk</value></data>
+  <data name="System_PillOverview" xml:space="preserve"><value>Übersicht</value></data>
+  <data name="System_PillDisk" xml:space="preserve"><value>Datenträger</value></data>
+  <data name="Network_ScopeLive" xml:space="preserve"><value>Live</value></data>
+  <data name="Network_ScopeToday" xml:space="preserve"><value>Heute</value></data>
+  <data name="Network_ScopeWeek" xml:space="preserve"><value>7 Tage</value></data>
+  <data name="Network_ScopeMonth" xml:space="preserve"><value>30 Tage</value></data>
+  <data name="Processes_FilterRules" xml:space="preserve"><value>Mit Regeln</value></data>
+  <data name="Autoruns_ChipStartup" xml:space="preserve"><value>Autostart</value></data>
+  <data name="Autoruns_ChipBackground" xml:space="preserve"><value>Hintergrund</value></data>
+  <data name="Autoruns_ChipTask" xml:space="preserve"><value>Aufgabe</value></data>
+  <data name="Inspector_Open" xml:space="preserve"><value>Prüfen</value></data>
+  <data name="Inspector_Close" xml:space="preserve"><value>Inspektor schließen</value></data>
+  <data name="Inspector_UnknownApp" xml:space="preserve"><value>Anwendung</value></data>
+  <data name="Inspector_LiveSection" xml:space="preserve"><value>Live-Aktivität</value></data>
+  <data name="Inspector_LiveMeta" xml:space="preserve"><value>{0} Prozesse (PID {1}) · {2} Verbindungen</value></data>
+  <data name="Inspector_EfficiencyLabel" xml:space="preserve"><value>Effizienzmodus</value></data>
+  <data name="Inspector_EfficiencyOn" xml:space="preserve"><value>Effizienz: Ein</value></data>
+  <data name="Inspector_NetworkSection" xml:space="preserve"><value>Netzwerk &amp; Firewall</value></data>
+  <data name="Inspector_NetBlocked" xml:space="preserve"><value>Der gesamte Netzwerkzugriff dieser App ist blockiert.</value></data>
+  <data name="Inspector_NetCustom" xml:space="preserve"><value>Benutzerdefinierte Netzwerkregeln sind aktiv.</value></data>
+  <data name="Inspector_NetOpen" xml:space="preserve"><value>Netzwerkzugriff ist offen (keine Einschränkungen).</value></data>
+  <data name="Inspector_PresetAllow" xml:space="preserve"><value>Alles erlauben</value></data>
+  <data name="Inspector_AdvancedRules" xml:space="preserve"><value>Erweiterte Regeln...</value></data>
+  <data name="Inspector_MemorySection" xml:space="preserve"><value>Speicherlimit &amp; Priorität</value></data>
+  <data name="Inspector_MemoryLimit" xml:space="preserve"><value>RAM-Limit</value></data>
+  <data name="Inspector_MemoryPriority" xml:space="preserve"><value>Speicherpriorität</value></data>
+  <data name="Inspector_NoLimit" xml:space="preserve"><value>Kein Limit</value></data>
+  <data name="Inspector_PriorityDefault" xml:space="preserve"><value>Standard</value></data>
+  <data name="Inspector_PriorityNormal" xml:space="preserve"><value>5 (Normal)</value></data>
+  <data name="Inspector_PriorityVeryLow" xml:space="preserve"><value>1 (Sehr niedrig)</value></data>
+  <data name="Inspector_ApplyMemoryRule" xml:space="preserve"><value>Speicherregel anwenden</value></data>
+  <data name="Inspector_AutorunsSection" xml:space="preserve"><value>Autostart &amp; Hintergrund</value></data>
+  <data name="Inspector_NoAutoruns" xml:space="preserve"><value>Keine Autostart-Einträge, Hintergrundberechtigungen oder geplanten Aufgaben für diese App gefunden.</value></data>
+  <data name="Inspector_SavedBlocked" xml:space="preserve"><value>Netzwerkzugriff der App blockiert.</value></data>
+  <data name="Inspector_SavedUnblocked" xml:space="preserve"><value>Netzwerkblockade der App entfernt.</value></data>
+  <data name="Inspector_SavedPreset" xml:space="preserve"><value>Netzwerk-Vorlage angewendet.</value></data>
+  <data name="Inspector_SavedMemory" xml:space="preserve"><value>Speicherregel gespeichert.</value></data>
+  <data name="Palette_Placeholder" xml:space="preserve"><value>Apps, Aktionen oder PID suchen (Strg+K)</value></data>
+  <data name="Palette_ActionMemory" xml:space="preserve"><value>Speicheraktion</value></data>
+  <data name="Palette_ActionMonitor" xml:space="preserve"><value>Überwachungsaktion</value></data>
+  <data name="Palette_ActionNetwork" xml:space="preserve"><value>Netzwerkaktion</value></data>
+  <data name="Palette_BlockedAction" xml:space="preserve"><value>Blockierte Verbindungen</value></data>
+  <data name="Palette_Workspace" xml:space="preserve"><value>Arbeitsbereich</value></data>
+  <data name="Palette_Pause" xml:space="preserve"><value>Überwachung pausieren</value></data>
+  <data name="Palette_Resume" xml:space="preserve"><value>Überwachung fortsetzen</value></data>
+  <data name="Palette_Settings" xml:space="preserve"><value>Einstellungen</value></data>
 </root>

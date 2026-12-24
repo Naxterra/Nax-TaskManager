@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Page x:Class="NaxTaskManager.Fluent.Views.NetworkPage" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:vm="using:NaxTaskManager.Fluent.ViewModels" xmlns:controls="using:NaxTaskManager.Fluent.Controls" NavigationCacheMode="Required">
 
-    <Grid Padding="24,16,24,20">
+    <Grid x:Name="RootGrid" Padding="24,16,24,20">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
@@ -13,13 +13,13 @@
             <ColumnDefinition Width="Auto" />
         </Grid.ColumnDefinitions>
 
-        <Grid Margin="0,0,0,20" Grid.ColumnSpan="3">
+        <Grid x:Name="HeaderGrid" Margin="0,0,0,14" Grid.ColumnSpan="3">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" /><ColumnDefinition Width="0" />
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
             <StackPanel VerticalAlignment="Center">
-                <StackPanel Orientation="Horizontal" Spacing="12">
+                <StackPanel x:Name="TitleRow" Orientation="Horizontal" Spacing="12">
                     <Border Width="38" Height="38" CornerRadius="11" Background="{ThemeResource BadgeReceiveBrush}" VerticalAlignment="Center">
                         <FontIcon Glyph="&#xE968;" FontSize="19" Foreground="{ThemeResource ToneReceiveBrush}" />
                     </Border>
@@ -35,7 +35,7 @@
                     </StackPanel>
                 </Button>
                 <CommandBar x:Name="PageCommands" DefaultLabelPosition="Right" Background="Transparent" VerticalAlignment="Center">
-                    <AppBarButton x:Uid="NetworkPage_32" Label="All rules" Click="AllRules_Click">
+                    <AppBarButton x:Name="AllRulesButton" x:Uid="NetworkPage_32" Label="All rules" Click="AllRules_Click">
                         <AppBarButton.Icon>
                             <FontIcon Glyph="&#xE71D;" />
                         </AppBarButton.Icon>

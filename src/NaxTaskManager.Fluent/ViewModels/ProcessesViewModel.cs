@@ -26,6 +26,7 @@ public sealed class ProcessesViewModel : ObservableObject
 
     public ColumnLayout Layout { get; }
     public SlotCollection<ProcessSlot, (ProcessRowData, ProcessRowContext)> Rows { get; }
+    public bool RulesOnly { get; set; }
 
     public string SortColumn => settings.ProcessSortColumn;
     public bool SortDescending => settings.ProcessSortDescending;
@@ -71,6 +72,11 @@ public sealed class ProcessesViewModel : ObservableObject
             : Loc.NetworkStatus(system.PerProcessNetworkStatus) + Loc.Get("Bandwidth_UseRestart");
 
         List<ProcessRowData> rows = ProcessTree.Build(snapshot.Processes, monitor.SearchText, SortColumn, SortDescending, expanded, realDisk);
+        if (RulesOnly)
+        {
+            rows = rows.Where(row => !string.IsNullOrWhiteSpace(row.Path) &&
+                (monitor.IsBlocked(row.Path) || monitor.HasRules(row.Path) || monitor.MemoryRules.ContainsKey(row.Path))).ToList();
+        }
         var context = new ProcessRowContext(system.Memory.Total, bandwidth, monitor.IsBlocked, system.GpuAvailable, realDisk);
         Rows.Apply(rows.Select(row => (row, context)).ToList());
     }

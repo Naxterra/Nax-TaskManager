@@ -40,7 +40,9 @@ public sealed partial class ProcessesPage : Page
         ToolTipService.SetToolTip(GpuMemoryHeader, Loc.Get("Memory_GpuTooltip"));
         ToolTipService.SetToolTip(FlatGpuMemoryHeader, Loc.Get("Memory_GpuTooltip"));
         flatMode = App.Settings.ProcessFlatView;
-        ModeSelector.SelectedItem = flatMode ? FlatMode : ByAppMode;
+        ByAppMode.IsChecked = !flatMode;
+        FlatMode.IsChecked = flatMode;
+        RulesOnlyPill.Content = Loc.Get("Processes_FilterRules");
         CpuTile.Caption = Loc.Get("Tile_Cpu");
         MemoryTile.Caption = Loc.Get("Tile_Memory");
         DiskTile.Caption = Loc.Get("Tile_Disk");
@@ -90,7 +92,10 @@ public sealed partial class ProcessesPage : Page
     {
         flatMode = false;
         App.Settings.ProcessFlatView = false;
-        ModeSelector.SelectedItem = ByAppMode;
+        ByAppMode.IsChecked = true;
+        FlatMode.IsChecked = false;
+        ViewModel.RulesOnly = false;
+        RulesOnlyPill.IsChecked = false;
         selectedKey = ProcessTree.GroupKey(process);
         ApplyMode();
         Refresh();
@@ -111,11 +116,14 @@ public sealed partial class ProcessesPage : Page
         App.Monitor.Updated -= OnUpdated;
         App.Monitor.SearchChanged -= Refresh;
         App.Monitor.FirewallChanged -= Refresh;
+        App.Window.InspectorVisibilityChanged -= OnInspectorVisibilityChanged;
         App.Monitor.PauseChanged += OnPauseChanged;
         App.Monitor.Updated += OnUpdated;
         App.Monitor.SearchChanged += Refresh;
         App.Monitor.FirewallChanged += Refresh;
+        App.Window.InspectorVisibilityChanged += OnInspectorVisibilityChanged;
         PauseButton.IsChecked = App.Monitor.Paused;
+        DetailsToggle.IsChecked = App.Window.IsInspectorOpen;
         Refresh();
     }
 
@@ -125,17 +133,37 @@ public sealed partial class ProcessesPage : Page
         App.Monitor.Updated -= OnUpdated;
         App.Monitor.SearchChanged -= Refresh;
         App.Monitor.FirewallChanged -= Refresh;
+        App.Window.InspectorVisibilityChanged -= OnInspectorVisibilityChanged;
     }
+
+    private void OnInspectorVisibilityChanged(bool open) => DetailsToggle.IsChecked = open;
 
     private void OnPauseChanged() => PauseButton.IsChecked = App.Monitor.Paused;
 
     private void OnUpdated(MonitorSnapshot snapshot) => Refresh();
 
-    private void ModeSelector_SelectionChanged(SelectorBar sender, SelectorBarSelectionChangedEventArgs args)
+    private void ModePill_Click(object sender, RoutedEventArgs e)
     {
-        flatMode = ReferenceEquals(ModeSelector.SelectedItem, FlatMode);
+        flatMode = ReferenceEquals(sender, FlatMode);
+        ByAppMode.IsChecked = !flatMode;
+        FlatMode.IsChecked = flatMode;
         App.Settings.ProcessFlatView = flatMode;
+        detailKey = null;
         ApplyMode();
+        Refresh();
+    }
+
+    private void RulesOnlyPill_Click(object sender, RoutedEventArgs e)
+    {
+        ViewModel.RulesOnly = RulesOnlyPill.IsChecked == true;
+        if (ViewModel.RulesOnly && flatMode)
+        {
+            flatMode = false;
+            ByAppMode.IsChecked = true;
+            FlatMode.IsChecked = false;
+            App.Settings.ProcessFlatView = false;
+            ApplyMode();
+        }
         Refresh();
     }
 
@@ -176,67 +204,52 @@ public sealed partial class ProcessesPage : Page
 
     private void DetailsToggle_Click(object sender, RoutedEventArgs e)
     {
-        App.Settings.ShowDetailsPane = DetailsToggle.IsChecked == true;
-        UpdateDetails();
+        bool open = DetailsToggle.IsChecked == true;
+        App.Settings.ShowDetailsPane = open;
+        detailKey = null;
+        if (open)
+        {
+            if (CurrentTarget() is { } target) InspectTarget(target);
+            else DetailsToggle.IsChecked = App.Window.IsInspectorOpen;
+        }
+        else
+        {
+            App.Window.CloseInspector();
+        }
     }
 
-    /// <summary>The card on the right: the selected app or process with its own CPU and memory history.</summary>
-    private void UpdateDetails()
+    private void InspectTarget(Target target)
     {
-        Target? target = CurrentTarget();
-        Details.Visibility = App.Settings.ShowDetailsPane && target is not null && ActualWidth >= 1100 ? Visibility.Visible : Visibility.Collapsed;
-        if (Details.Visibility == Visibility.Collapsed) return;
-        if (target is null)
-        {
-            detailKey = null;
-            Details.ShowEmpty(Loc.Get("Details_EmptyProcess"));
-            return;
-        }
         string key = flatMode && FlatList.SelectedItem is DetailSlot flatSlot
             ? $"pid:{flatSlot.Key.Pid}:{flatSlot.Key.CreateTime}"
             : "group:" + selectedKey;
-        if (key != detailKey)
+        detailKey = key;
+        if (flatMode)
         {
-            detailKey = key;
-            detailCpu = new HistoryBuffer(MonitorHost.HistoryLength);
-            detailMemory = new HistoryBuffer(MonitorHost.HistoryLength);
+            App.Window.InspectApp(target.Path, target.Name, groupKey: null, explicitProcesses: target.Processes);
         }
-        var members = new List<ProcessSample>();
-        if (App.Monitor.Latest is { } snapshot)
+        else
         {
-            var wanted = target.Processes.ToHashSet();
-            members = snapshot.Processes.Where(process => wanted.Contains(process.Key)).ToList();
+            App.Window.InspectApp(target.Path, target.Name, groupKey: selectedKey, explicitProcesses: target.Processes);
         }
-        double cpu = members.Sum(process => process.CpuPercent);
-        long memory = members.Sum(process => process.PrivateWorkingSet);
-        detailCpu.Add(cpu, App.Monitor.Latest?.CollectedAtTicks);
-        detailMemory.Add(memory, App.Monitor.Latest?.CollectedAtTicks);
-        string publisher = members.Select(process => process.Company).FirstOrDefault(company => company.Length > 0) ?? "";
-        string count = target.Processes.Count == 1 ? "PID " + target.Processes[0].Pid : Loc.F("Tile_Processes", target.Processes.Count);
-        Details.SetHeader(IconCache.Get(target.Path), target.Name, publisher, count);
-        Details.Tile1.Update(Format.Percent(cpu), "", detailCpu, 100);
-        Details.Tile2.Update(Format.Memory(memory), "", detailMemory, Math.Max(detailMemory.Max(), 1));
-        Details.BeginFacts();
-        if (members.Count == 1 && members[0].VirtualMachineOwner is { } vmOwner)
-            Details.Fact(Loc.Get("Details_VmOwner"), vmOwner);
-        var usage = ProcessMemoryUsage.Sum(members);
-        Details.Fact(Loc.Get("Memory_CommitLabel"), Format.Memory(usage.Committed));
-        Details.Fact(Loc.Get("Memory_VramLabel"), usage.GpuDedicated is { } vram ? Format.Memory(vram) : "–");
-        if (target.Processes.Count > 1) Details.Fact("PID", string.Join(", ", target.Processes.Take(6).Select(process => process.Pid)) + (target.Processes.Count > 6 ? ", …" : ""));
-        else Details.Fact("PID", target.Processes[0].Pid.ToString(System.Globalization.CultureInfo.CurrentCulture));
-        if (publisher.Length > 0) Details.Fact(Loc.Get("Details_Publisher"), publisher);
-        Details.Fact(Loc.Get("Details_Status"), members.Any(process => process.Suspended) ? Loc.Get("ProcState_Suspended") : target.Efficiency ? Loc.Get("Proc_Efficiency") : Loc.Get("ProcState_Running"));
-        Details.Fact(Loc.Get("Details_Threads"), Format.Count(members.Sum(process => process.Threads)));
-        Details.Fact(Loc.Get("Details_Handles"), Format.Count(members.Sum(process => process.Handles)));
-        Details.Fact(Loc.Get("Details_Connections"), Format.Count(members.Sum(process => process.ConnectionCount)));
-        string user = members.Select(process => process.UserName).FirstOrDefault(name => name.Length > 0) ?? "";
-        if (user.Length > 0) Details.Fact(Loc.Get("Details_User"), user);
-        if (target.Path.Length > 0) Details.Fact(Loc.Get("Details_Path"), target.Path, copyable: true);
-        Details.EndFacts();
-        bool hasPath = target.Path.Length > 0;
-        detailOpen.IsEnabled = detailRules.IsEnabled = detailFirewall.IsEnabled = hasPath;
-        detailNetwork.IsEnabled = members.Count > 0;
-        Controls.DetailPane.SetActionText(detailFirewall, hasPath && App.Monitor.IsBlocked(target.Path) ? Loc.Get("Firewall_Allow") : Loc.Get("Firewall_Block"));
+    }
+
+    /// <summary>Syncs the universal App Inspector when open; the narrow legacy DetailPane stays collapsed.</summary>
+    private void UpdateDetails()
+    {
+        Details.Visibility = Visibility.Collapsed;
+        Target? target = CurrentTarget();
+        if (App.Window.IsInspectorOpen && target is not null)
+        {
+            string key = flatMode && FlatList.SelectedItem is DetailSlot flatSlot
+                ? $"pid:{flatSlot.Key.Pid}:{flatSlot.Key.CreateTime}"
+                : "group:" + selectedKey;
+            if (key != detailKey) InspectTarget(target);
+        }
+        else if (target is null)
+        {
+            detailKey = null;
+        }
     }
 
     /// <summary>The strip under the title: totals with the last minute as sparklines.</summary>
@@ -276,8 +289,8 @@ public sealed partial class ProcessesPage : Page
             ? snapshot.Processes.Where(process => process.Pid != 0 && process.WindowTitle is not null)
                 .Select(ProcessTree.GroupKey).Distinct(StringComparer.OrdinalIgnoreCase).Count()
             : ViewModel.Rows.Count(slot => slot.Data?.Kind == RowKind.Group && slot.Data.IsApp);
-        ByAppMode.Text = Loc.F("Proc_ByAppCount", apps);
-        FlatMode.Text = Loc.F("Proc_AllCount", Format.Count(system.ProcessCount));
+        ByAppMode.Content = Loc.F("Proc_ByAppCount", apps);
+        FlatMode.Content = Loc.F("Proc_AllCount", Format.Count(system.ProcessCount));
     }
 
     // ===== Selection =====

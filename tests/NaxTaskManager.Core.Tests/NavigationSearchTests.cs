@@ -113,5 +113,50 @@ internal static class NavigationSearchTests
             Check.Equal("startup query", applied);
             Check.Equal("network query", search.Text);
         });
+        yield return ("consolidated_system_and_autoruns_search_routing", "Typing on the consolidated System workspace opens Processes while Autoruns keeps its own independent query.", () =>
+        {
+            var search = new PageSearchState();
+            search.Select("System");
+            Check.Equal("Processes", search.Edit("chrome", fromUser: true));
+            Check.Equal("chrome", search.Text);
+            Check.Equal("", search.Select("Autoruns"));
+            Check.Equal("Autoruns", search.Edit("updater", fromUser: true));
+            Check.Equal("updater", search.Text);
+            Check.Equal("chrome", search.Select("Processes"));
+            Check.Equal("updater", search.Select("Autoruns"));
+        });
+        yield return ("command_palette_matches_actions_running_apps_and_rule_apps", "Command palette returns quick actions for empty queries, matches actions by keyword, deduplicates running apps by path, and includes non-running apps with saved rules.", () =>
+        {
+            CommandPaletteItem[] builtIn =
+            [
+                new("cmd:standby", "Clear standby list", "Memory action", CommandItemKind.Action, "\uE81E", Keywords: "standby ram cache"),
+                new("page:Network", "Network", "Workspace", CommandItemKind.Page, "\uE968", Keywords: "network history dns")
+            ];
+            NaxTaskManager.Core.Monitoring.ProcessSample[] processes =
+            [
+                new() { Pid = 100, ParentPid = 1, ImageName = "chrome.exe", CreateTime = 1, Path = @"C:\Apps\chrome.exe", Description = "Google Chrome", Company = "Google", PrivateWorkingSet = 500_000_000 },
+                new() { Pid = 101, ParentPid = 100, ImageName = "chrome.exe", CreateTime = 2, Path = @"C:\Apps\chrome.exe", Description = "Google Chrome", Company = "Google", PrivateWorkingSet = 300_000_000 },
+                new() { Pid = 200, ParentPid = 1, ImageName = "notepad.exe", CreateTime = 3, Path = @"C:\Windows\notepad.exe", Description = "Notepad", Company = "Microsoft", PrivateWorkingSet = 10_000_000 }
+            ];
+            string[] rulePaths = [@"C:\Apps\chrome.exe", @"C:\Apps\offline-tool.exe"];
+
+            List<CommandPaletteItem> empty = CommandPalette.Search("", builtIn, processes, rulePaths);
+            Check.Equal(2, empty.Count);
+            Check.Equal("cmd:standby", empty[0].Id);
+
+            List<CommandPaletteItem> byKeyword = CommandPalette.Search("ram", builtIn, processes, rulePaths);
+            Check.Equal(1, byKeyword.Count);
+            Check.Equal("cmd:standby", byKeyword[0].Id);
+
+            List<CommandPaletteItem> running = CommandPalette.Search("chrome", builtIn, processes, rulePaths);
+            Check.Equal(1, running.Count);
+            Check.Equal(CommandItemKind.App, running[0].Kind);
+            Check.Equal(@"C:\Apps\chrome.exe", running[0].TargetPath);
+
+            List<CommandPaletteItem> offline = CommandPalette.Search("offline-tool", builtIn, processes, rulePaths);
+            Check.Equal(1, offline.Count);
+            Check.Equal(CommandItemKind.App, offline[0].Kind);
+            Check.Equal(@"C:\Apps\offline-tool.exe", offline[0].TargetPath);
+        });
     }
 }

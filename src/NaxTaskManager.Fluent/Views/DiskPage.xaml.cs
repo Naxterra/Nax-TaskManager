@@ -32,6 +32,12 @@ public sealed partial class DiskPage : Page
 
     public DiskViewModel ViewModel { get; }
 
+    public void SetEmbedded(bool embedded)
+    {
+        PageHeader.Visibility = embedded ? Visibility.Collapsed : Visibility.Visible;
+        RootGrid.Padding = embedded ? new Thickness(24, 6, 24, 16) : new Thickness(24, 16, 24, 20);
+    }
+
     private void Page_Loaded(object sender, RoutedEventArgs e)
     {
         App.Monitor.PauseChanged -= OnPauseChanged;

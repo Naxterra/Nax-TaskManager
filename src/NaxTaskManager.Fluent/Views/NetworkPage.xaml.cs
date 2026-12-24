@@ -60,6 +60,14 @@ public sealed partial class NetworkPage : Page
 
     public NetworkViewModel ViewModel { get; }
 
+    public void SetEmbedded(bool embedded)
+    {
+        TitleRow.Visibility = embedded ? Visibility.Collapsed : Visibility.Visible;
+        AllRulesButton.Visibility = embedded ? Visibility.Collapsed : Visibility.Visible;
+        SummaryText.Margin = embedded ? new Thickness(0) : new Thickness(50, 0, 0, 0);
+        RootGrid.Padding = embedded ? new Thickness(24, 6, 24, 16) : new Thickness(24, 16, 24, 20);
+    }
+
     /// <summary>All apps, the busiest first, with every connection (the Overview's download and upload tiles).</summary>
     public void ShowBusiest()
     {
@@ -105,11 +113,14 @@ public sealed partial class NetworkPage : Page
         App.Monitor.Updated -= OnUpdated;
         App.Monitor.SearchChanged -= Refresh;
         App.Monitor.FirewallChanged -= Refresh;
+        App.Window.InspectorVisibilityChanged -= OnInspectorVisibilityChanged;
         App.Monitor.PauseChanged += OnPauseChanged;
         App.Monitor.Updated += OnUpdated;
         App.Monitor.SearchChanged += Refresh;
         App.Monitor.FirewallChanged += Refresh;
+        App.Window.InspectorVisibilityChanged += OnInspectorVisibilityChanged;
         PauseButton.IsChecked = App.Monitor.Paused;
+        DetailsToggle.IsChecked = App.Window.IsInspectorOpen;
         Refresh();
         // Rules change only through this app, which re-reads them after every change; one read on entry is enough.
         _ = App.Monitor.RefreshFirewallAsync();
@@ -121,7 +132,10 @@ public sealed partial class NetworkPage : Page
         App.Monitor.Updated -= OnUpdated;
         App.Monitor.SearchChanged -= Refresh;
         App.Monitor.FirewallChanged -= Refresh;
+        App.Window.InspectorVisibilityChanged -= OnInspectorVisibilityChanged;
     }
+
+    private void OnInspectorVisibilityChanged(bool open) => DetailsToggle.IsChecked = open;
 
     private void OnPauseChanged() => PauseButton.IsChecked = App.Monitor.Paused;
 
@@ -220,73 +234,43 @@ public sealed partial class NetworkPage : Page
 
     private void DetailsToggle_Click(object sender, RoutedEventArgs e)
     {
-        App.Settings.ShowDetailsPane = DetailsToggle.IsChecked == true;
-        Details.Visibility = App.Settings.ShowDetailsPane ? Visibility.Visible : Visibility.Collapsed;
-        UpdateDetails();
-    }
-
-    /// <summary>The card on the right: the selected connection, or the selected app with its traffic history.</summary>
-    private void UpdateDetails()
-    {
-        Details.Visibility = App.Settings.ShowDetailsPane && Selected is { } selection && selection.Key != NetworkViewModel.AllAppsKey && ActualWidth >= 1250 ? Visibility.Visible : Visibility.Collapsed;
-        if (Details.Visibility == Visibility.Collapsed) return;
-        if (Selected is not { Data: { } row } slot)
+        bool open = DetailsToggle.IsChecked == true;
+        App.Settings.ShowDetailsPane = open;
+        detailKey = null;
+        if (open)
         {
-            detailKey = null;
-            Details.ShowEmpty(Loc.Get("Details_EmptyNetwork"));
-            return;
-        }
-        if (row.Key != detailKey)
-        {
-            detailKey = row.Key;
-            detailDown = new HistoryBuffer(MonitorHost.HistoryLength);
-            detailUp = new HistoryBuffer(MonitorHost.HistoryLength);
-        }
-        detailDown.Add(row.Down, App.Monitor.Latest?.CollectedAtTicks);
-        detailUp.Add(row.Up, App.Monitor.Latest?.CollectedAtTicks);
-        double max = Math.Max(Math.Max(detailDown.Max(), detailUp.Max()), 1024);
-        Details.Tile1.Update(Format.NetworkRate(row.Down), "", detailDown, max);
-        Details.Tile2.Update(Format.NetworkRate(row.Up), "", detailUp, max);
-        bool group = row.Kind == RowKind.Group;
-        bool hasPath = slot.Path.Length > 0;
-        Details.BeginFacts();
-        if (group)
-        {
-            Details.SetHeader(hasPath ? IconCache.Get(row.Path) : null, row.Name, hasPath ? System.IO.Path.GetFileName(row.Path) : "", row.Count == 1 ? Loc.Get("Common_OneConnection") : Loc.F("Common_Connections", row.Count));
-            Details.Fact(Loc.Get("Details_Established"), Format.Count(row.Established));
-            Details.Fact(Loc.Get("Details_Listening"), Format.Count(row.Listening));
-            if (row.Received + row.Sent > 0) Details.Fact(Loc.Get("Details_Received"), Format.Bytes(row.Received));
-            if (row.Received + row.Sent > 0) Details.Fact(Loc.Get("Details_Sent"), Format.Bytes(row.Sent));
-            if (hasPath)
+            if (Selected is { Data: { } row } slot && slot.Key != NetworkViewModel.AllAppsKey)
             {
-                NetworkAccess access = App.Monitor.AccessOf(slot.Path);
-                Details.Fact(Loc.Get("Details_Access"), !App.Monitor.FirewallStateKnown ? Loc.Get("Workflow_PolicyUnknown")
-                    : access switch { NetworkAccess.Blocked => Loc.Get("Workflow_OutboundBlocked"), NetworkAccess.Rules => Loc.Get("Details_AccessRules"), _ => Loc.Get("Workflow_DefaultPolicy") });
-                Details.Fact(Loc.Get("Details_Path"), slot.Path, copyable: true);
+                detailKey = row.Key;
+                App.Window.InspectApp(slot.Path, row.Kind == RowKind.Group ? row.Name : row.AppName, row.Key);
+            }
+            else
+            {
+                DetailsToggle.IsChecked = App.Window.IsInspectorOpen;
             }
         }
         else
         {
-            Details.SetHeader(IconCache.Get(row.Path), row.Remote.Length > 0 ? row.Remote : row.Local, row.AppName, row.Name + (row.State.Length > 0 ? " · " + row.State : ""));
-            if (row.RemoteAddress.Length > 0) Details.Fact(Loc.Get("Details_Remote"), row.RemoteAddress, copyable: true);
-            Details.Fact(Loc.Get("Details_Local"), row.Local);
-            Details.Fact(Loc.Get("Details_Protocol"), row.Name);
-            if (row.State.Length > 0) Details.Fact(Loc.Get("Details_State"), row.State);
-            if (row.Scope.Length > 0) Details.Fact(Loc.Get("Details_Scope"), row.Scope);
-            Details.Fact("PID", row.Pid.ToString(System.Globalization.CultureInfo.CurrentCulture));
-            if (hasPath) Details.Fact(Loc.Get("Details_Path"), slot.Path, copyable: true);
+            App.Window.CloseInspector();
         }
-        if (!group)
+    }
+
+    /// <summary>Syncs the universal App Inspector when open; the narrow legacy DetailPane stays collapsed.</summary>
+    private void UpdateDetails()
+    {
+        Details.Visibility = Visibility.Collapsed;
+        if (App.Window.IsInspectorOpen && Selected is { Data: { } row } slot && slot.Key != NetworkViewModel.AllAppsKey)
         {
-            Details.Fact(Loc.Get("Workflow_Policy"), DescribePolicy(row));
-            int sourceLine = row.RemoteDetail.IndexOf('\n');
-            if (sourceLine >= 0) Details.Fact(Loc.Get("Workflow_NameSource"), row.RemoteDetail[(sourceLine + 1)..].Trim());
+            if (row.Key != detailKey)
+            {
+                detailKey = row.Key;
+                App.Window.InspectApp(slot.Path, row.Kind == RowKind.Group ? row.Name : row.AppName, row.Key);
+            }
         }
-        Details.EndFacts();
-        detailRules.IsEnabled = detailFirewall.IsEnabled = detailOpen.IsEnabled = hasPath;
-        detailProcess.IsEnabled = row.Key != NetworkViewModel.AllAppsKey;
-        detailCopy.Visibility = group ? Visibility.Collapsed : Visibility.Visible;
-        Controls.DetailPane.SetActionText(detailFirewall, hasPath && App.Monitor.IsBlocked(slot.Path) ? Loc.Get("Firewall_Allow") : Loc.Get("Firewall_Block"));
+        else if (Selected is null || Selected.Key == NetworkViewModel.AllAppsKey)
+        {
+            detailKey = null;
+        }
     }
 
     private string DescribePolicy(NetworkRowData row)

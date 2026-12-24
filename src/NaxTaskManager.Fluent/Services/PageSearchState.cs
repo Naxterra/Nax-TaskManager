@@ -27,5 +27,5 @@ internal sealed class PageSearchState
         return Page;
     }
 
-    private static bool HasSearchableList(string page) => page is "Processes" or "Network" or "Disk" or "History" or "Startup";
+    private static bool HasSearchableList(string page) => page is "Processes" or "Network" or "Disk" or "History" or "Startup" or "Autoruns";
 }

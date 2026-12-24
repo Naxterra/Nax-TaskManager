@@ -6,7 +6,7 @@
     xmlns:vm="using:NaxTaskManager.Fluent.ViewModels"
     NavigationCacheMode="Required">
 
-    <Grid Padding="24,16,24,20">
+    <Grid x:Name="RootGrid" Padding="24,16,24,20">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
@@ -18,7 +18,7 @@
         </Grid.RowDefinitions>
 
         <!-- Page header -->
-        <Grid Margin="4,0,0,8">
+        <Grid x:Name="PageHeader" Margin="4,0,0,8">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="*" />

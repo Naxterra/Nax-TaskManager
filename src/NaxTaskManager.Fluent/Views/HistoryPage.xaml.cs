@@ -35,6 +35,26 @@ public sealed partial class HistoryPage : Page
 
     public HistoryViewModel ViewModel { get; }
 
+    public void SetEmbedded(bool embedded)
+    {
+        TitleRow.Visibility = embedded ? Visibility.Collapsed : Visibility.Visible;
+        BlockedButton.Visibility = embedded ? Visibility.Collapsed : Visibility.Visible;
+        RangeBox.Visibility = embedded ? Visibility.Collapsed : Visibility.Visible;
+        SummaryText.Margin = embedded ? new Thickness(0) : new Thickness(50, 0, 0, 0);
+        RootGrid.Padding = embedded ? new Thickness(24, 6, 24, 16) : new Thickness(24, 16, 24, 20);
+    }
+
+    public void SetRange(HistoryRange range)
+    {
+        int index = (int)range;
+        if (RangeBox.SelectedIndex != index) RangeBox.SelectedIndex = index;
+        else
+        {
+            ViewModel.Range = range;
+            if (IsLoaded) _ = LoadAsync();
+        }
+    }
+
     private void AppHeader_Click(object sender, RoutedEventArgs e)
     {
         if (sender is not FrameworkElement { Tag: string column }) return;

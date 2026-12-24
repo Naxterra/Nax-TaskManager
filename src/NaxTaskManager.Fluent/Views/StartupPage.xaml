@@ -6,26 +6,26 @@
     xmlns:vm="using:NaxTaskManager.Fluent.ViewModels"
     NavigationCacheMode="Required">
 
-    <Grid Padding="24,16,24,20">
+    <Grid Padding="24,14,24,16">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <Grid Margin="4,0,0,8">
+        <Grid Margin="0,0,0,10">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
-            <StackPanel VerticalAlignment="Center">
-                <StackPanel Orientation="Horizontal" Spacing="12">
-                    <Border Width="38" Height="38" CornerRadius="11" Background="{ThemeResource BadgeWarnBrush}" VerticalAlignment="Center">
-                        <FontIcon Glyph="&#xE7B5;" FontSize="19" Foreground="{ThemeResource ToneWarnBrush}" />
-                    </Border>
-                    <TextBlock x:Uid="StartupPage_1" Text="Startup apps" Style="{StaticResource PageTitleStyle}" VerticalAlignment="Center" />
+            <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                <Border Width="30" Height="30" CornerRadius="8" Background="{ThemeResource BadgeWarnBrush}" VerticalAlignment="Center">
+                    <FontIcon Glyph="&#xE7B5;" FontSize="15" Foreground="{ThemeResource ToneWarnBrush}" />
+                </Border>
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock x:Name="AutorunsTitle" Text="Autoruns" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center" />
+                    <TextBlock x:Name="SummaryText" Style="{StaticResource MutedTextStyle}" />
                 </StackPanel>
-                <TextBlock x:Name="SummaryText" Style="{StaticResource MutedTextStyle}" Margin="50,0,0,0" />
             </StackPanel>
             <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
                 <Button x:Name="ToggleButton" Style="{StaticResource AccentButtonStyle}" IsEnabled="False" Click="Toggle_Click" MinWidth="130">
@@ -49,6 +49,11 @@
                     </Button.Flyout>
                 </Button>
                 <CommandBar DefaultLabelPosition="Right" Background="Transparent" IsDynamicOverflowEnabled="True" VerticalAlignment="Center">
+                    <AppBarButton x:Name="InspectButton" Label="Inspect" IsEnabled="False" Click="Inspect_Click">
+                        <AppBarButton.Icon>
+                            <FontIcon Glyph="&#xE8A0;" />
+                        </AppBarButton.Icon>
+                    </AppBarButton>
                     <AppBarButton x:Uid="Tasks_DeleteButton" x:Name="DeleteButton" Label="Delete" IsEnabled="False" Click="Delete_Click">
                         <AppBarButton.Icon>
                             <FontIcon Glyph="&#xE74D;" />
@@ -90,17 +95,17 @@
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
 
-                <!-- Section tabs and contextual filter toggles -->
-                <Grid Padding="10,6,14,4" Background="{ThemeResource SurfaceRaisedBrush}" CornerRadius="10,10,0,0">
+                <!-- Filter pills and contextual filter toggles -->
+                <Grid Padding="10,8,14,8" Background="{ThemeResource SurfaceRaisedBrush}" CornerRadius="10,10,0,0">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
-                    <SelectorBar x:Name="SectionSelector" VerticalAlignment="Center" SelectionChanged="SectionSelector_SelectionChanged">
-                        <SelectorBarItem x:Name="StartupSectionItem" Tag="Startup" Text="Startup apps" IsSelected="True" />
-                        <SelectorBarItem x:Name="BackgroundSectionItem" Tag="Background" Text="Background apps" />
-                        <SelectorBarItem x:Name="TasksSectionItem" Tag="Tasks" Text="Scheduled tasks" />
-                    </SelectorBar>
+                    <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                        <ToggleButton x:Name="StartupSectionItem" Tag="Startup" Content="Startup apps" IsChecked="True" Padding="11,4,11,5" CornerRadius="14" FontSize="12" Click="SectionPill_Click" />
+                        <ToggleButton x:Name="BackgroundSectionItem" Tag="Background" Content="Background apps" Padding="11,4,11,5" CornerRadius="14" FontSize="12" Click="SectionPill_Click" />
+                        <ToggleButton x:Name="TasksSectionItem" Tag="Tasks" Content="Scheduled tasks" Padding="11,4,11,5" CornerRadius="14" FontSize="12" Click="SectionPill_Click" />
+                    </StackPanel>
                     <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Spacing="12">
                         <CheckBox x:Uid="BgApps_ShowSystem" x:Name="ShowSystemAppsCheck" Content="Show system apps" Visibility="Collapsed" Click="ShowSystemApps_Click" MinWidth="0" />
                         <CheckBox x:Uid="Tasks_ShowWindows" x:Name="ShowWindowsTasksCheck" Content="Show Windows tasks" Visibility="Collapsed" Click="ShowWindowsTasks_Click" MinWidth="0" />
