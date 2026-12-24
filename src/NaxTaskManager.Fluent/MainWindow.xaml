@@ -59,7 +59,7 @@
             CompactModeThresholdWidth="700"
             ExpandedModeThresholdWidth="1280"
             IsPaneOpen="True"
-            OpenPaneLength="196"
+            OpenPaneLength="216"
             IsSettingsVisible="True"
             SelectionChanged="Navigation_SelectionChanged">
             <NavigationView.PaneHeader>

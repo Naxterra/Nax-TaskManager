@@ -52,7 +52,7 @@ public sealed class NetworkWorkspacePage : Page
         titleRow.Children.Add(new TextBlock { Text = Loc.Get("Nav_Network"), FontSize = 20, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center });
         header.Children.Add(titleRow);
 
-        var pillStrip = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Right };
+        var pillStrip = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(24, 0, 0, 0) };
         AddPill(pillStrip, LiveScope, Loc.Get("Network_ScopeLive"));
         AddPill(pillStrip, TodayScope, Loc.Get("Network_ScopeToday"));
         AddPill(pillStrip, WeekScope, Loc.Get("Network_ScopeWeek"));

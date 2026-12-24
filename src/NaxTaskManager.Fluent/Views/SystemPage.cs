@@ -54,7 +54,7 @@ public sealed class SystemPage : Page
         header.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         header.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 
-        var titleRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10, VerticalAlignment = VerticalAlignment.Center };
+        var titleRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10, VerticalAlignment = VerticalAlignment.Center, MinWidth = 220 };
         titleRow.Children.Add(Ui.IconBadge("\uE80F", "Brand", 30));
         var titleBlock = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
         titleBlock.Children.Add(new TextBlock { Text = Loc.Get("Nav_System"), FontSize = 20, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold });
@@ -62,7 +62,7 @@ public sealed class SystemPage : Page
         titleRow.Children.Add(titleBlock);
         header.Children.Add(titleRow);
 
-        var pillStrip = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Right };
+        var pillStrip = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(24, 0, 0, 0) };
         AddPill(pillStrip, OverviewSection, Loc.Get("System_PillOverview"));
         AddPill(pillStrip, CpuSection, Loc.Get("Perf_SectionCpu"));
         AddPill(pillStrip, MemorySection, Loc.Get("Perf_SectionMemory"));
@@ -172,7 +172,6 @@ public sealed class SystemPage : Page
             contentHost.Children.Clear();
             contentHost.Children.Add(target);
         }
-        cleanupButton.Visibility = normalized is OverviewSection or MemorySection ? Visibility.Visible : Visibility.Collapsed;
     }
 
     public async Task TriggerCleanupAsync(string kind)

@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.0-alpha.58 - 2026-12-25
+
+- **Stabilized System and Network header pills and sidebar width.** Anchored the System and Network workspace pills to a fixed left-aligned position next to the page title, kept the Memory cleanup button stationary on the right in `SystemPage` so switching tabs never shifts the header controls, and widened the navigation pane to `216px` so localized German labels (`Autostart & Aufgaben`) never clip.
+
 ## 2.0.0-alpha.57 - 2026-12-25
 
 - **Fixed startup crash in App Inspector, Blocked log card, and Processes view.** Qualified `Border.BackgroundProperty` and `Border.BorderBrushProperty` in `AppInspector` and `NetworkWorkspacePage` so WinUI 3 `SetResourceReference` never passes `Panel`/`Control` dependency properties to `Border` elements, and removed the legacy `.Text` `x:Uid` bindings from `ProcessesPage` filter `ToggleButton` controls.
