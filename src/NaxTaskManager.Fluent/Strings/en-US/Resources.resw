@@ -1105,4 +1105,11 @@ This removes the app's registration from Windows background app settings. The in
   <data name="Palette_Pause" xml:space="preserve"><value>Pause monitoring</value></data>
   <data name="Palette_Resume" xml:space="preserve"><value>Resume monitoring</value></data>
   <data name="Palette_Settings" xml:space="preserve"><value>Settings</value></data>
+  <data name="System_StorageDisks" xml:space="preserve"><value>Storage disks</value></data>
+  <data name="System_ExpandMemoryTuning" xml:space="preserve"><value>Memory breakdown &amp; tuning</value></data>
+  <data name="System_ExpandDiskIo" xml:space="preserve"><value>Active disk &amp; file I/O</value></data>
+  <data name="System_DiskActive" xml:space="preserve"><value>Active</value></data>
+  <data name="System_DiskRead" xml:space="preserve"><value>Read</value></data>
+  <data name="System_DiskWrite" xml:space="preserve"><value>Write</value></data>
+  <data name="System_DiskFree" xml:space="preserve"><value>Free space</value></data>
 </root>

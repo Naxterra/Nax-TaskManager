@@ -12,21 +12,20 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <Grid Margin="0,0,0,10">
+        <Grid Margin="0,0,0,10" ColumnSpacing="12">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
-            <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
-                <Border Width="30" Height="30" CornerRadius="8" Background="{ThemeResource BadgeWarnBrush}" VerticalAlignment="Center">
-                    <FontIcon Glyph="&#xE7B5;" FontSize="15" Foreground="{ThemeResource ToneWarnBrush}" />
-                </Border>
-                <StackPanel VerticalAlignment="Center">
-                    <TextBlock x:Name="AutorunsTitle" Text="Autoruns" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center" />
-                    <TextBlock x:Name="SummaryText" Style="{StaticResource MutedTextStyle}" />
-                </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                <ToggleButton x:Name="StartupSectionItem" Tag="Startup" Content="Startup apps" IsChecked="True" Padding="11,5,11,6" CornerRadius="14" FontSize="12" Click="SectionPill_Click" />
+                <ToggleButton x:Name="BackgroundSectionItem" Tag="Background" Content="Background apps" Padding="11,5,11,6" CornerRadius="14" FontSize="12" Click="SectionPill_Click" />
+                <ToggleButton x:Name="TasksSectionItem" Tag="Tasks" Content="Scheduled tasks" Padding="11,5,11,6" CornerRadius="14" FontSize="12" Click="SectionPill_Click" />
+                <CheckBox x:Uid="BgApps_ShowSystem" x:Name="ShowSystemAppsCheck" Content="Show system apps" Visibility="Collapsed" Click="ShowSystemApps_Click" MinWidth="0" Margin="8,0,0,0" VerticalAlignment="Center" />
+                <CheckBox x:Uid="Tasks_ShowWindows" x:Name="ShowWindowsTasksCheck" Content="Show Windows tasks" Visibility="Collapsed" Click="ShowWindowsTasks_Click" MinWidth="0" Margin="8,0,0,0" VerticalAlignment="Center" />
             </StackPanel>
+            <TextBlock x:Name="SummaryText" Grid.Column="1" Style="{StaticResource MutedTextStyle}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
             <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
                 <Button x:Name="ToggleButton" Style="{StaticResource AccentButtonStyle}" IsEnabled="False" Click="Toggle_Click" MinWidth="130">
                     <StackPanel Orientation="Horizontal" Spacing="8">
@@ -90,35 +89,13 @@
 
         <Border Grid.Row="1" Style="{StaticResource TableCardStyle}">
             <Grid>
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="*" />
-                </Grid.RowDefinitions>
-
-                <!-- Filter pills and contextual filter toggles -->
-                <Grid Padding="10,8,14,8" Background="{ThemeResource SurfaceRaisedBrush}" CornerRadius="10,10,0,0">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-                    <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-                        <ToggleButton x:Name="StartupSectionItem" Tag="Startup" Content="Startup apps" IsChecked="True" Padding="11,4,11,5" CornerRadius="14" FontSize="12" Click="SectionPill_Click" />
-                        <ToggleButton x:Name="BackgroundSectionItem" Tag="Background" Content="Background apps" Padding="11,4,11,5" CornerRadius="14" FontSize="12" Click="SectionPill_Click" />
-                        <ToggleButton x:Name="TasksSectionItem" Tag="Tasks" Content="Scheduled tasks" Padding="11,4,11,5" CornerRadius="14" FontSize="12" Click="SectionPill_Click" />
-                    </StackPanel>
-                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Spacing="12">
-                        <CheckBox x:Uid="BgApps_ShowSystem" x:Name="ShowSystemAppsCheck" Content="Show system apps" Visibility="Collapsed" Click="ShowSystemApps_Click" MinWidth="0" />
-                        <CheckBox x:Uid="Tasks_ShowWindows" x:Name="ShowWindowsTasksCheck" Content="Show Windows tasks" Visibility="Collapsed" Click="ShowWindowsTasks_Click" MinWidth="0" />
-                    </StackPanel>
-                </Grid>
-
                 <!-- ===== Startup apps table ===== -->
-                <Grid x:Name="StartupHost" Grid.Row="1">
+                <Grid x:Name="StartupHost">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="*" />
                     </Grid.RowDefinitions>
-                    <Grid x:Name="ColumnHeader" Height="40" Style="{StaticResource TableHeaderStyle}" CornerRadius="0">
+                    <Grid x:Name="ColumnHeader" Height="40" Style="{StaticResource TableHeaderStyle}" CornerRadius="10,10,0,0">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="{x:Bind ViewModel.Layout.Name, Mode=OneWay}" />
                             <ColumnDefinition Width="{x:Bind ViewModel.Layout.W1, Mode=OneWay}" />
@@ -213,12 +190,12 @@
                 </Grid>
 
                 <!-- ===== Packaged background apps table ===== -->
-                <Grid x:Name="BackgroundHost" Grid.Row="1" Visibility="Collapsed">
+                <Grid x:Name="BackgroundHost" Visibility="Collapsed">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="*" />
                     </Grid.RowDefinitions>
-                    <Grid x:Name="BackgroundHeader" Height="40" Style="{StaticResource TableHeaderStyle}" CornerRadius="0">
+                    <Grid x:Name="BackgroundHeader" Height="40" Style="{StaticResource TableHeaderStyle}" CornerRadius="10,10,0,0">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="{x:Bind BackgroundViewModel.Layout.Name, Mode=OneWay}" />
                             <ColumnDefinition Width="{x:Bind BackgroundViewModel.Layout.W1, Mode=OneWay}" />
@@ -313,12 +290,12 @@
                 </Grid>
 
                 <!-- ===== Scheduled tasks table ===== -->
-                <Grid x:Name="TasksHost" Grid.Row="1" Visibility="Collapsed">
+                <Grid x:Name="TasksHost" Visibility="Collapsed">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="*" />
                     </Grid.RowDefinitions>
-                    <Grid x:Name="TasksHeader" Height="40" Style="{StaticResource TableHeaderStyle}" CornerRadius="0">
+                    <Grid x:Name="TasksHeader" Height="40" Style="{StaticResource TableHeaderStyle}" CornerRadius="10,10,0,0">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="{x:Bind TasksViewModel.Layout.Name, Mode=OneWay}" />
                             <ColumnDefinition Width="{x:Bind TasksViewModel.Layout.W1, Mode=OneWay}" />

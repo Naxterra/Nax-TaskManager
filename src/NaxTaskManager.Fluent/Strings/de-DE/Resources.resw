@@ -1105,4 +1105,11 @@ Dadurch wird der Eintrag der App aus den Windows-Hintergrundberechtigungen entfe
   <data name="Palette_Pause" xml:space="preserve"><value>Überwachung pausieren</value></data>
   <data name="Palette_Resume" xml:space="preserve"><value>Überwachung fortsetzen</value></data>
   <data name="Palette_Settings" xml:space="preserve"><value>Einstellungen</value></data>
+  <data name="System_StorageDisks" xml:space="preserve"><value>Datenträger</value></data>
+  <data name="System_ExpandMemoryTuning" xml:space="preserve"><value>Speicheraufteilung &amp; Tuning</value></data>
+  <data name="System_ExpandDiskIo" xml:space="preserve"><value>Aktive Datenträger- &amp; Dateiaktivität</value></data>
+  <data name="System_DiskActive" xml:space="preserve"><value>Aktiv</value></data>
+  <data name="System_DiskRead" xml:space="preserve"><value>Lesen</value></data>
+  <data name="System_DiskWrite" xml:space="preserve"><value>Schreiben</value></data>
+  <data name="System_DiskFree" xml:space="preserve"><value>Freier Speicher</value></data>
 </root>

@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.0-alpha.60 - 2026-12-27
+
+- **Option 1 unified single-bar Fluent UI (zero left sidebar, zero nested tab strips).** Removed the 216 px left `NavigationView` rail and replaced it with one unified top navigation bar (`System`, `Processes`, `Network`, `Autoruns`, live telemetry pill, Pause, Admin elevation, and Settings) below the TitleBar Command Palette (`Ctrl+K`), giving the full window width to tables and the App Inspector drawer.
+- **Unified System Bento canvas.** Merged Overview, CPU, Memory, and Disk into a single scrollable Bento dashboard with 4 KPI sparkline tiles, Activity + Memory Footprint cards, Storage Disks + Top Applications cards (click any app to open the App Inspector), and collapsible Fluent `Expander` sections for deep Memory breakdown & tuning and Active disk & file I/O.
+- **Unified Network, Processes, and Autoruns toolbars.** Replaced Network's 6-pill tab bar with a single Time Range dropdown (`Live`, `Today`, `7 days`, `30 days`) plus `Blocked` and `Rules` toggle chips and live throughput badge; moved Processes' `All processes` and `Has rules` toggles and Autoruns' filter chips directly into their single page headers so every table starts immediately with zero nested tab bars.
+
 ## 2.0.0-alpha.59 - 2026-12-25
 
 - **Restored full memory cleanup SplitButton in System workspace.** Replaced the single Standby-only button in `SystemPage` with the full `SplitButton` (primary click runs all available cleanups at the current privilege level; dropdown selects Trim working sets, Clear standby list, or Empty system cache individually) and passed `SystemPage.XamlRoot` into `PerformancePage.TriggerCleanupAsync` so confirmation dialogs work even before the Memory panel finishes its first layout pass.

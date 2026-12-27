@@ -44,7 +44,6 @@ public sealed partial class StartupPage : Page
 
         ShowSystemAppsCheck.IsChecked = BackgroundViewModel.ShowSystemApps;
         ShowWindowsTasksCheck.IsChecked = TasksViewModel.ShowWindowsTasks;
-        AutorunsTitle.Text = Loc.Get("Nav_Autoruns");
         InspectButton.Label = Loc.Get("Inspector_Open");
         PermAlwaysItem.Text = Loc.Get("BgApps_Always");
         PermOptimizedItem.Text = Loc.Get("BgApps_PowerOptimized");

@@ -40,9 +40,7 @@ public sealed partial class ProcessesPage : Page
         ToolTipService.SetToolTip(GpuMemoryHeader, Loc.Get("Memory_GpuTooltip"));
         ToolTipService.SetToolTip(FlatGpuMemoryHeader, Loc.Get("Memory_GpuTooltip"));
         flatMode = App.Settings.ProcessFlatView;
-        ByAppMode.IsChecked = !flatMode;
         FlatMode.IsChecked = flatMode;
-        ByAppMode.Content = Loc.F("Proc_ByAppCount", 0);
         FlatMode.Content = Loc.F("Proc_AllCount", 0);
         RulesOnlyPill.Content = Loc.Get("Processes_FilterRules");
         CpuTile.Caption = Loc.Get("Tile_Cpu");
@@ -70,7 +68,7 @@ public sealed partial class ProcessesPage : Page
         ApplyMode();
         UpdateSortIndicators();
         UpdateFlatSortIndicators();
-        SizeChanged += (_, _) => { PageCommands.MaxWidth = Math.Max(180, ActualWidth - 440); UpdateDetails(); };
+        SizeChanged += (_, _) => { PageCommands.MaxWidth = Math.Max(140, ActualWidth - 680); UpdateDetails(); };
         RowList.Loaded += (_, _) => { if (RowList.SelectedItem is { } item) RowList.ScrollIntoView(item); };
     }
 
@@ -94,7 +92,6 @@ public sealed partial class ProcessesPage : Page
     {
         flatMode = false;
         App.Settings.ProcessFlatView = false;
-        ByAppMode.IsChecked = true;
         FlatMode.IsChecked = false;
         ViewModel.RulesOnly = false;
         RulesOnlyPill.IsChecked = false;
@@ -144,11 +141,9 @@ public sealed partial class ProcessesPage : Page
 
     private void OnUpdated(MonitorSnapshot snapshot) => Refresh();
 
-    private void ModePill_Click(object sender, RoutedEventArgs e)
+    private void FlatToggle_Click(object sender, RoutedEventArgs e)
     {
-        flatMode = ReferenceEquals(sender, FlatMode);
-        ByAppMode.IsChecked = !flatMode;
-        FlatMode.IsChecked = flatMode;
+        flatMode = FlatMode.IsChecked == true;
         App.Settings.ProcessFlatView = flatMode;
         detailKey = null;
         ApplyMode();
@@ -161,9 +156,9 @@ public sealed partial class ProcessesPage : Page
         if (ViewModel.RulesOnly && flatMode)
         {
             flatMode = false;
-            ByAppMode.IsChecked = true;
             FlatMode.IsChecked = false;
             App.Settings.ProcessFlatView = false;
+            detailKey = null;
             ApplyMode();
         }
         Refresh();
@@ -287,11 +282,6 @@ public sealed partial class ProcessesPage : Page
             ? FlatViewModel.Summary
             : Loc.F("Proc_Summary", Format.Count(system.ProcessCount), Format.Count(system.ThreadCount),
                 Format.Count(system.HandleCount), Format.Duration(system.Uptime));
-        int apps = flatMode
-            ? snapshot.Processes.Where(process => process.Pid != 0 && process.WindowTitle is not null)
-                .Select(ProcessTree.GroupKey).Distinct(StringComparer.OrdinalIgnoreCase).Count()
-            : ViewModel.Rows.Count(slot => slot.Data?.Kind == RowKind.Group && slot.Data.IsApp);
-        ByAppMode.Content = Loc.F("Proc_ByAppCount", apps);
         FlatMode.Content = Loc.F("Proc_AllCount", Format.Count(system.ProcessCount));
     }
 

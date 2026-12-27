@@ -27,8 +27,10 @@
                     <TextBlock x:Name="SummaryText" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" Style="{StaticResource MutedTextStyle}" />
                 </StackPanel>
             </StackPanel>
-            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
-                <Button x:Uid="ProcessesPage_33" x:Name="EndTaskButton" AutomationProperties.Name="End task" IsEnabled="False" Click="EndTask_Click" MinWidth="120">
+            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                <ToggleButton x:Name="FlatMode" Content="All processes" Padding="10,5,10,6" CornerRadius="14" FontSize="12" Click="FlatToggle_Click" />
+                <ToggleButton x:Name="RulesOnlyPill" Content="Has rules" Padding="10,5,10,6" CornerRadius="14" FontSize="12" Click="RulesOnlyPill_Click" />
+                <Button x:Uid="ProcessesPage_33" x:Name="EndTaskButton" AutomationProperties.Name="End task" IsEnabled="False" Click="EndTask_Click" MinWidth="112">
                     <StackPanel Orientation="Horizontal" Spacing="8">
                         <FontIcon Glyph="" FontSize="14" />
                         <TextBlock x:Uid="ProcessesPage_32" Text="End task" />
@@ -103,19 +105,11 @@
             <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" HorizontalScrollMode="Enabled"><Grid x:Name="TableHost">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
 
-                <!-- Compact filter pills instead of nested tabs -->
-                <StackPanel Orientation="Horizontal" Spacing="6" Padding="10,8,10,8" Background="{ThemeResource SurfaceRaisedBrush}" CornerRadius="10,10,0,0">
-                    <ToggleButton x:Name="ByAppMode" Content="By app" IsChecked="True" Padding="11,4,11,5" CornerRadius="14" FontSize="12" Click="ModePill_Click" />
-                    <ToggleButton x:Name="FlatMode" Content="All processes" Padding="11,4,11,5" CornerRadius="14" FontSize="12" Click="ModePill_Click" />
-                    <ToggleButton x:Name="RulesOnlyPill" Content="Has rules" Padding="11,4,11,5" CornerRadius="14" FontSize="12" Click="RulesOnlyPill_Click" />
-                </StackPanel>
-
                 <!-- ===== Grouped ("By app") layout ===== -->
-                <Grid x:Name="GroupedHeader" Grid.Row="1" Height="52" Style="{StaticResource TableHeaderStyle}" CornerRadius="0">
+                <Grid x:Name="GroupedHeader" Grid.Row="0" Height="52" Style="{StaticResource TableHeaderStyle}" CornerRadius="10,10,0,0">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="{x:Bind ViewModel.Layout.Name, Mode=OneWay}" />
                         <ColumnDefinition Width="{x:Bind ViewModel.Layout.W1, Mode=OneWay}" />
@@ -252,7 +246,7 @@
                     <Thumb Tag="Publisher" Grid.Column="{x:Bind ViewModel.Layout.PublisherColumn, Mode=OneWay}" HorizontalAlignment="Right" Style="{StaticResource ColumnSplitterStyle}" DragDelta="GroupedSplitter_DragDelta" />
                 </Grid>
 
-                <ListView x:Name="RowList" Grid.Row="2" ItemsSource="{x:Bind ViewModel.Rows}" SelectionMode="Single" IsItemClickEnabled="False" ItemContainerStyle="{StaticResource TableRowStyle}" SelectionChanged="RowList_SelectionChanged" ContextRequested="RowList_ContextRequested" DoubleTapped="RowList_DoubleTapped" KeyDown="List_KeyDown">
+                <ListView x:Name="RowList" Grid.Row="1" ItemsSource="{x:Bind ViewModel.Rows}" SelectionMode="Single" IsItemClickEnabled="False" ItemContainerStyle="{StaticResource TableRowStyle}" SelectionChanged="RowList_SelectionChanged" ContextRequested="RowList_ContextRequested" DoubleTapped="RowList_DoubleTapped" KeyDown="List_KeyDown">
                     <ListView.ItemContainerTransitions>
                         <TransitionCollection />
                     </ListView.ItemContainerTransitions>
@@ -366,7 +360,7 @@
                 </ListView>
 
                 <!-- ===== Flat ("All processes") layout ===== -->
-                <Grid x:Name="FlatHeader" Grid.Row="1" Height="40" Visibility="Collapsed" Style="{StaticResource TableHeaderStyle}" CornerRadius="0">
+                <Grid x:Name="FlatHeader" Grid.Row="0" Height="40" Visibility="Collapsed" Style="{StaticResource TableHeaderStyle}" CornerRadius="10,10,0,0">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="{x:Bind FlatViewModel.Layout.Name, Mode=OneWay}" />
                         <ColumnDefinition Width="{x:Bind FlatViewModel.Layout.W1, Mode=OneWay}" />
@@ -452,7 +446,7 @@
                     <Thumb Tag="Gpu" Grid.Column="{x:Bind FlatViewModel.Layout.GpuColumn, Mode=OneWay}" HorizontalAlignment="Right" Style="{StaticResource ColumnSplitterStyle}" DragDelta="FlatSplitter_DragDelta" />
                 </Grid>
 
-                <ListView x:Name="FlatList" Grid.Row="2" Visibility="Collapsed" ItemsSource="{x:Bind FlatViewModel.Rows}" SelectionMode="Single" ItemContainerStyle="{StaticResource TableRowStyle}" SelectionChanged="FlatList_SelectionChanged" ContextRequested="FlatList_ContextRequested" KeyDown="List_KeyDown">
+                <ListView x:Name="FlatList" Grid.Row="1" Visibility="Collapsed" ItemsSource="{x:Bind FlatViewModel.Rows}" SelectionMode="Single" ItemContainerStyle="{StaticResource TableRowStyle}" SelectionChanged="FlatList_SelectionChanged" ContextRequested="FlatList_ContextRequested" KeyDown="List_KeyDown">
                     <ListView.ItemContainerTransitions>
                         <TransitionCollection />
                     </ListView.ItemContainerTransitions>

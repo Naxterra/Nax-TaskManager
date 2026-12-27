@@ -1,4 +1,3 @@
-using NaxTaskManager.Core.History;
 using NaxTaskManager.Core.Monitoring;
 using NaxTaskManager.Fluent.Controls;
 using NaxTaskManager.Fluent.Services;
@@ -11,8 +10,8 @@ using Microsoft.UI.Xaml.Navigation;
 namespace NaxTaskManager.Fluent.Views;
 
 /// <summary>
-/// Consolidated Network workspace uniting live connections, 30-day history (Today / 7d / 30d), blocked connections log,
-/// and per-app firewall & memory rules behind one slim time-scope header bar.
+/// Unified Network workspace (zero 6-tab pill strip): one compact toolbar with a Time Range dropdown (Live, Today,
+/// 7 days, 30 days), filter toggle chips (Blocked only, Rules), and live throughput summary.
 /// </summary>
 public sealed class NetworkWorkspacePage : Page
 {
@@ -23,7 +22,10 @@ public sealed class NetworkWorkspacePage : Page
     public const string BlockedScope = "Blocked";
     public const string RulesScope = "Rules";
 
-    private readonly Dictionary<string, ToggleButton> pills = new();
+    private readonly ComboBox rangeBox = new() { MinWidth = 132, VerticalAlignment = VerticalAlignment.Center };
+    private readonly ToggleButton blockedChip;
+    private readonly ToggleButton rulesChip;
+    private readonly TextBlock liveRateText = new() { FontSize = 12, VerticalAlignment = VerticalAlignment.Center };
     private readonly Grid contentHost = new();
 
     private NetworkPage? livePage;
@@ -32,35 +34,60 @@ public sealed class NetworkWorkspacePage : Page
     private BlockedLogView? blockedView;
     private RulesPage? rulesPage;
     private string activeScope = LiveScope;
+    private string lastTimeScope = LiveScope;
     private bool switching;
 
     public NetworkWorkspacePage()
     {
         NavigationCacheMode = NavigationCacheMode.Required;
+        liveRateText.SetResourceReference(TextBlock.ForegroundProperty, "TextFillColorSecondaryBrush");
 
         var root = new Grid();
         root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
 
-        // Slim single-line header with time-scope pills
-        var header = new Grid { Padding = new Thickness(24, 14, 24, 10), ColumnSpacing = 12 };
+        // Compact unified toolbar
+        var header = new Grid { Padding = new Thickness(24, 12, 24, 8), ColumnSpacing = 12 };
         header.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         header.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        header.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 
-        var titleRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10, VerticalAlignment = VerticalAlignment.Center };
-        titleRow.Children.Add(Ui.IconBadge("\uE968", "Receive", 30));
-        titleRow.Children.Add(new TextBlock { Text = Loc.Get("Nav_Network"), FontSize = 20, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center });
-        header.Children.Add(titleRow);
+        var leftControls = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, VerticalAlignment = VerticalAlignment.Center };
+        rangeBox.Items.Add(new ComboBoxItem { Content = Loc.Get("Network_ScopeLive"), Tag = LiveScope });
+        rangeBox.Items.Add(new ComboBoxItem { Content = Loc.Get("Network_ScopeToday"), Tag = TodayScope });
+        rangeBox.Items.Add(new ComboBoxItem { Content = Loc.Get("Network_ScopeWeek"), Tag = WeekScope });
+        rangeBox.Items.Add(new ComboBoxItem { Content = Loc.Get("Network_ScopeMonth"), Tag = MonthScope });
+        rangeBox.SelectedIndex = 0;
+        rangeBox.SelectionChanged += RangeBox_SelectionChanged;
+        rangeBox.DropDownClosed += (_, _) =>
+        {
+            if (!switching && activeScope is BlockedScope or RulesScope && rangeBox.SelectedItem is ComboBoxItem { Tag: string tag })
+            {
+                ShowScope(tag);
+            }
+        };
+        leftControls.Children.Add(rangeBox);
 
-        var pillStrip = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(24, 0, 0, 0) };
-        AddPill(pillStrip, LiveScope, Loc.Get("Network_ScopeLive"));
-        AddPill(pillStrip, TodayScope, Loc.Get("Network_ScopeToday"));
-        AddPill(pillStrip, WeekScope, Loc.Get("Network_ScopeWeek"));
-        AddPill(pillStrip, MonthScope, Loc.Get("Network_ScopeMonth"));
-        AddPill(pillStrip, BlockedScope, Loc.Get("RulesPage_TabBlocked"));
-        AddPill(pillStrip, RulesScope, Loc.Get("RulesPage_TabRules"));
-        Grid.SetColumn(pillStrip, 1);
-        header.Children.Add(pillStrip);
+        blockedChip = MakeChip(Loc.Get("RulesPage_TabBlocked"), "\uE72E", isChecked =>
+        {
+            if (switching) return;
+            ShowScope(isChecked ? BlockedScope : lastTimeScope);
+        });
+        rulesChip = MakeChip(Loc.Get("RulesPage_TabRules"), "\uE8D7", isChecked =>
+        {
+            if (switching) return;
+            ShowScope(isChecked ? RulesScope : lastTimeScope);
+        });
+        leftControls.Children.Add(blockedChip);
+        leftControls.Children.Add(rulesChip);
+        header.Children.Add(leftControls);
+
+        var ratePill = new Border { Padding = new Thickness(10, 5, 10, 5), CornerRadius = new CornerRadius(14), BorderThickness = new Thickness(1), VerticalAlignment = VerticalAlignment.Center };
+        ratePill.SetResourceReference(Border.BackgroundProperty, "SurfaceBrush");
+        ratePill.SetResourceReference(Border.BorderBrushProperty, "SurfaceStrokeBrush");
+        ratePill.Child = liveRateText;
+        Grid.SetColumn(ratePill, 2);
+        header.Children.Add(ratePill);
 
         root.Children.Add(header);
         Grid.SetRow(contentHost, 1);
@@ -68,9 +95,32 @@ public sealed class NetworkWorkspacePage : Page
         Content = root;
 
         ShowScope(LiveScope);
+
+        Loaded += (_, _) =>
+        {
+            App.Monitor.Updated -= OnUpdated;
+            App.Monitor.Updated += OnUpdated;
+            if (App.Monitor.Latest is { } snap) OnUpdated(snap);
+        };
+        Unloaded += (_, _) => App.Monitor.Updated -= OnUpdated;
     }
 
     public string ActiveScope => activeScope;
+
+    private void OnUpdated(MonitorSnapshot snapshot)
+    {
+        SystemSample s = snapshot.System;
+        string down = s.NetworkSampled ? Format.NetworkRate(s.NetworkReceiveBytesPerSecond) : "–";
+        string up = s.NetworkSampled ? Format.NetworkRate(s.NetworkSendBytesPerSecond) : "–";
+        int conns = snapshot.Connections.Count;
+        liveRateText.Text = $"↓ {down} · ↑ {up} · {Format.Count(conns)}";
+    }
+
+    private void RangeBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (switching || rangeBox.SelectedItem is not ComboBoxItem { Tag: string tag }) return;
+        ShowScope(tag);
+    }
 
     public void ShowScope(string scope)
     {
@@ -78,11 +128,21 @@ public sealed class NetworkWorkspacePage : Page
             ? scope
             : LiveScope;
         activeScope = normalized;
+        if (normalized is LiveScope or TodayScope or WeekScope or MonthScope) lastTimeScope = normalized;
 
         switching = true;
         try
         {
-            foreach (var (key, pill) in pills) pill.IsChecked = key == normalized;
+            int idx = lastTimeScope switch
+            {
+                TodayScope => 1,
+                WeekScope => 2,
+                MonthScope => 3,
+                _ => 0
+            };
+            if (rangeBox.SelectedIndex != idx) rangeBox.SelectedIndex = idx;
+            blockedChip.IsChecked = normalized == BlockedScope;
+            rulesChip.IsChecked = normalized == RulesScope;
         }
         finally
         {
@@ -174,21 +234,20 @@ public sealed class NetworkWorkspacePage : Page
         if (path is not null) blockedView?.FilterApp(path);
     }
 
-    private void AddPill(StackPanel panel, string tag, string label)
+    private static ToggleButton MakeChip(string label, string glyph, Action<bool> onClick)
     {
-        var pill = new ToggleButton
+        var btn = new ToggleButton
         {
-            Content = label,
-            Tag = tag,
+            Content = new StackPanel
+            {
+                Orientation = Orientation.Horizontal,
+                Spacing = 6,
+                Children = { new FontIcon { Glyph = glyph, FontSize = 12 }, new TextBlock { Text = label, FontSize = 12 } }
+            },
             Padding = new Thickness(11, 5, 11, 6),
-            CornerRadius = new CornerRadius(15),
-            FontSize = 12
+            CornerRadius = new CornerRadius(15)
         };
-        pill.Click += (_, _) =>
-        {
-            if (!switching) ShowScope(tag);
-        };
-        pills[tag] = pill;
-        panel.Children.Add(pill);
+        btn.Click += (_, _) => onClick(btn.IsChecked == true);
+        return btn;
     }
 }

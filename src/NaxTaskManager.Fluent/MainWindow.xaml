@@ -10,11 +10,12 @@
     <Grid x:Name="WindowRoot" Background="{ThemeResource AppBackgroundBrush}">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <TitleBar x:Name="AppTitleBar" Title="Nax-TaskManager" IsPaneToggleButtonVisible="True" PaneToggleRequested="AppTitleBar_PaneToggleRequested">
+        <TitleBar x:Name="AppTitleBar" Title="Nax-TaskManager" IsPaneToggleButtonVisible="False">
             <TitleBar.IconSource>
                 <ImageIconSource ImageSource="Assets/AppIcon.ico" />
             </TitleBar.IconSource>
@@ -50,139 +51,112 @@
             </TitleBar.Content>
         </TitleBar>
 
-        <NavigationView
-            x:Name="Navigation"
-            Grid.Row="1"
-            IsBackButtonVisible="Collapsed"
-            IsPaneToggleButtonVisible="False"
-            PaneDisplayMode="Auto"
-            CompactModeThresholdWidth="700"
-            ExpandedModeThresholdWidth="1280"
-            IsPaneOpen="True"
-            OpenPaneLength="216"
-            IsSettingsVisible="True"
-            SelectionChanged="Navigation_SelectionChanged">
-            <NavigationView.PaneHeader>
-                <StackPanel x:Name="BrandPanel" Margin="18,12,12,20" Spacing="4">
+        <!-- Single unified top navigation bar (no left sidebar) -->
+        <Grid Grid.Row="1" Height="50" Padding="20,0" Background="{ThemeResource AppPaneBrush}" BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}" BorderThickness="0,0,0,1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" Margin="0,0,6,0">
+                    <TextBlock Text="NAX" FontSize="19" FontWeight="Bold" CharacterSpacing="120" VerticalAlignment="Center" />
+                    <Border Background="{ThemeResource BrandSoftBrush}" CornerRadius="4" Padding="5,2" VerticalAlignment="Center">
+                        <TextBlock Text="TM" Foreground="{ThemeResource BrandBrush}" FontSize="10" FontWeight="Bold" />
+                    </Border>
+                </StackPanel>
+                <Border Width="1" Height="22" Background="{ThemeResource DividerStrokeColorDefaultBrush}" Margin="4,0,8,0" VerticalAlignment="Center" />
+
+                <ToggleButton x:Name="NavSystemBtn" Tag="System" Padding="12,6" CornerRadius="16" BorderThickness="0" Click="TopNav_Click" ToolTipService.ToolTip="System (Ctrl+1)">
                     <StackPanel Orientation="Horizontal" Spacing="8">
-                        <TextBlock Text="NAX" FontSize="25" FontWeight="Bold" CharacterSpacing="120" />
-                        <Border Background="{ThemeResource BrandSoftBrush}" CornerRadius="4" Padding="6,3" VerticalAlignment="Center">
-                            <TextBlock Text="TM" Foreground="{ThemeResource BrandBrush}" FontSize="10" FontWeight="Bold" />
-                        </Border>
+                        <FontIcon Glyph="&#xE80F;" FontSize="14" Foreground="{ThemeResource ToneBrandBrush}" />
+                        <TextBlock x:Name="NavSystemLabel" Text="System" FontSize="13" FontWeight="SemiBold" />
                     </StackPanel>
-                    <TextBlock x:Uid="Design_Product" Text="System intelligence" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                </StackPanel>
-            </NavigationView.PaneHeader>
-            <NavigationView.MenuItems>
-                <NavigationViewItem x:Name="NavSystemItem" Content="System" Tag="System" ToolTipService.ToolTip="System (Ctrl+1)">
-                    <NavigationViewItem.Icon><FontIcon Glyph="&#xE80F;" Foreground="{ThemeResource ToneBrandBrush}" /></NavigationViewItem.Icon>
-                </NavigationViewItem>
-                <NavigationViewItem x:Uid="MainWindow_2" Content="Processes" Tag="Processes" ToolTipService.ToolTip="Processes (Ctrl+2)">
-                    <NavigationViewItem.Icon>
-                        <FontIcon Glyph="&#xE9F5;" Foreground="{ThemeResource ToneCpuBrush}" />
-                    </NavigationViewItem.Icon>
-                </NavigationViewItem>
-                <NavigationViewItem x:Uid="MainWindow_4" Content="Network" Tag="Network" ToolTipService.ToolTip="Network (Ctrl+3)">
-                    <NavigationViewItem.Icon>
-                        <FontIcon Glyph="&#xE968;" Foreground="{ThemeResource ToneReceiveBrush}" />
-                    </NavigationViewItem.Icon>
-                </NavigationViewItem>
-                <NavigationViewItem x:Name="NavAutorunsItem" Content="Autoruns" Tag="Autoruns" ToolTipService.ToolTip="Autoruns (Ctrl+4)">
-                    <NavigationViewItem.Icon>
-                        <FontIcon Glyph="&#xE7B5;" Foreground="{ThemeResource ToneWarnBrush}" />
-                    </NavigationViewItem.Icon>
-                </NavigationViewItem>
-            </NavigationView.MenuItems>
+                </ToggleButton>
+                <ToggleButton x:Name="NavProcessesBtn" Tag="Processes" Padding="12,6" CornerRadius="16" BorderThickness="0" Click="TopNav_Click" ToolTipService.ToolTip="Processes (Ctrl+2)">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <FontIcon Glyph="&#xE9F5;" FontSize="14" Foreground="{ThemeResource ToneCpuBrush}" />
+                        <TextBlock x:Name="NavProcessesLabel" Text="Processes" FontSize="13" FontWeight="SemiBold" />
+                    </StackPanel>
+                </ToggleButton>
+                <ToggleButton x:Name="NavNetworkBtn" Tag="Network" Padding="12,6" CornerRadius="16" BorderThickness="0" Click="TopNav_Click" ToolTipService.ToolTip="Network (Ctrl+3)">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <FontIcon Glyph="&#xE968;" FontSize="14" Foreground="{ThemeResource ToneReceiveBrush}" />
+                        <TextBlock x:Name="NavNetworkLabel" Text="Network" FontSize="13" FontWeight="SemiBold" />
+                    </StackPanel>
+                </ToggleButton>
+                <ToggleButton x:Name="NavAutorunsBtn" Tag="Autoruns" Padding="12,6" CornerRadius="16" BorderThickness="0" Click="TopNav_Click" ToolTipService.ToolTip="Autoruns (Ctrl+4)">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <FontIcon Glyph="&#xE7B5;" FontSize="14" Foreground="{ThemeResource ToneWarnBrush}" />
+                        <TextBlock x:Name="NavAutorunsLabel" Text="Autoruns" FontSize="13" FontWeight="SemiBold" />
+                    </StackPanel>
+                </ToggleButton>
+            </StackPanel>
 
-            <NavigationView.PaneFooter>
-                <StackPanel x:Name="PaneFooterContent">
-                    <Border Margin="10,0,10,12" Padding="12" Background="{ThemeResource SurfaceBrush}" CornerRadius="10" BorderBrush="{ThemeResource SurfaceStrokeBrush}" BorderThickness="1">
-                        <StackPanel Spacing="6">
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <Ellipse Width="6" Height="6" Fill="{ThemeResource BrandBrush}" VerticalAlignment="Center" />
-                                <TextBlock x:Name="MachineText" FontSize="12" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                            </StackPanel>
-                            <TextBlock x:Name="MachineStats" Style="{StaticResource MutedTextStyle}" TextWrapping="Wrap" />
-                        </StackPanel>
-                    </Border>
-                    <Border x:Name="LimitedCard" Margin="8,0,8,8" Padding="12" Style="{StaticResource CardStyle}" Visibility="Collapsed">
-                        <StackPanel Spacing="6">
-                            <Grid ColumnSpacing="8">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <FontIcon Glyph="&#xE72E;" FontSize="14" Foreground="{ThemeResource StateWarnBrush}" VerticalAlignment="Center" />
-                                <TextBlock x:Uid="MainWindow_14" Grid.Column="1" Text="Limited access" Style="{StaticResource BodyStrongTextBlockStyle}" TextWrapping="Wrap" />
-                            </Grid>
-                            <TextBlock x:Name="LimitedText" Style="{StaticResource MutedTextStyle}" TextWrapping="Wrap" />
-                            <Button x:Uid="MainWindow_15" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="10,6" Click="RestartElevated_Click">
-                                <Grid ColumnSpacing="8">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="*" />
-                                    </Grid.ColumnDefinitions>
-                                    <FontIcon Glyph="&#xEA18;" FontSize="14" VerticalAlignment="Center" />
-                                    <TextBlock x:Uid="MainWindow_16" Grid.Column="1" Text="Run as administrator" TextWrapping="Wrap" />
-                                </Grid>
-                            </Button>
-                        </StackPanel>
-                    </Border>
-                </StackPanel>
-            </NavigationView.PaneFooter>
+            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                <Border Padding="10,5" CornerRadius="14" Background="{ThemeResource SurfaceBrush}" BorderBrush="{ThemeResource SurfaceStrokeBrush}" BorderThickness="1" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                        <Ellipse Width="6" Height="6" Fill="{ThemeResource BrandBrush}" VerticalAlignment="Center" />
+                        <TextBlock x:Name="MachineText" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" />
+                        <TextBlock x:Name="MachineStats" Style="{StaticResource MutedTextStyle}" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Border>
+                <Button x:Name="ElevateButton" Padding="10,6" CornerRadius="14" Visibility="Collapsed" Click="RestartElevated_Click">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <FontIcon Glyph="&#xEA18;" FontSize="13" Foreground="{ThemeResource StateWarnBrush}" />
+                        <TextBlock x:Uid="MainWindow_16" Text="Run as administrator" FontSize="12" />
+                    </StackPanel>
+                </Button>
+                <ToggleButton x:Name="TopPauseButton" Padding="8,6" CornerRadius="14" BorderThickness="0" Click="TopPause_Click" ToolTipService.ToolTip="Pause (Ctrl+P)">
+                    <FontIcon x:Name="TopPauseIcon" Glyph="&#xE769;" FontSize="14" />
+                </ToggleButton>
+                <ToggleButton x:Name="NavSettingsBtn" Tag="Settings" Padding="8,6" CornerRadius="14" BorderThickness="0" Click="TopNav_Click" ToolTipService.ToolTip="Settings (Ctrl+,)">
+                    <FontIcon Glyph="&#xE713;" FontSize="14" />
+                </ToggleButton>
+            </StackPanel>
+        </Grid>
 
+        <!-- Main full-width content + right-hand universal App Inspector drawer -->
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
             <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
-                    </Grid.RowDefinitions>
-                    <StackPanel>
-                        <InfoBar x:Uid="MainWindow_13"
-                            x:Name="CollectionBar"
-                            Margin="16,8,16,0"
-                            IsClosable="False"
-                            Severity="Error"
-                            Title="Measuring failed"
-                            Message="" />
-                        <InfoBar x:Uid="MainWindow_11"
-                            x:Name="ReplaceLostBar"
-                            Margin="16,8,16,0"
-                            IsClosable="True"
-                            Severity="Warning"
-                            Title="Windows Task Manager is no longer replaced"
-                            Message="Another program or Windows removed the setting.">
-                            <InfoBar.ActionButton>
-                                <Button x:Uid="MainWindow_12" x:Name="RestoreReplaceButton" Content="Restore" Click="RestoreReplace_Click" />
-                            </InfoBar.ActionButton>
-                        </InfoBar>
-                        <InfoBar x:Uid="MainWindow_6"
-                            x:Name="ElevationBar"
-                            Visibility="Collapsed"
-                            Margin="16,8,16,0"
-                            IsClosable="True"
-                            Severity="Informational"
-                            Title="Limited mode"
-                            Message="Per-app network speed and system process details need administrator rights.">
-                            <InfoBar.ActionButton>
-                                <Button x:Uid="MainWindow_7" Content="Restart as administrator" Click="RestartElevated_Click" />
-                            </InfoBar.ActionButton>
-                        </InfoBar>
-                    </StackPanel>
-                    <Frame x:Name="ContentFrame" Grid.Row="1" />
-                </Grid>
-
-                <!-- Universal App Inspector drawer, openable from any workspace or the Command Palette. -->
-                <controls:AppInspector x:Name="Inspector" Grid.Column="1" Visibility="Collapsed" />
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <StackPanel>
+                    <InfoBar x:Uid="MainWindow_13"
+                        x:Name="CollectionBar"
+                        Margin="20,8,20,0"
+                        IsClosable="False"
+                        Severity="Error"
+                        Title="Measuring failed"
+                        Message="" />
+                    <InfoBar x:Uid="MainWindow_11"
+                        x:Name="ReplaceLostBar"
+                        Margin="20,8,20,0"
+                        IsClosable="True"
+                        Severity="Warning"
+                        Title="Windows Task Manager is no longer replaced"
+                        Message="Another program or Windows removed the setting.">
+                        <InfoBar.ActionButton>
+                            <Button x:Uid="MainWindow_12" x:Name="RestoreReplaceButton" Content="Restore" Click="RestoreReplace_Click" />
+                        </InfoBar.ActionButton>
+                    </InfoBar>
+                </StackPanel>
+                <Frame x:Name="ContentFrame" Grid.Row="1" />
             </Grid>
-        </NavigationView>
+
+            <!-- Universal App Inspector drawer, openable from any workspace or the Command Palette. -->
+            <controls:AppInspector x:Name="Inspector" Grid.Column="1" Visibility="Collapsed" />
+        </Grid>
 
         <!-- Status strip: whether the numbers are live and where they come from. -->
-        <Grid Grid.Row="2" Height="30" Padding="20,0" Background="{ThemeResource AppPaneBrush}" BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}" BorderThickness="0,1,0,0">
+        <Grid Grid.Row="3" Height="28" Padding="20,0" Background="{ThemeResource AppPaneBrush}" BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}" BorderThickness="0,1,0,0">
             <StackPanel Orientation="Horizontal" Spacing="18" VerticalAlignment="Center">
                 <StackPanel Orientation="Horizontal" Spacing="8">
                     <Ellipse x:Name="LiveDot" Width="8" Height="8" Fill="{ThemeResource StateIdleBrush}" VerticalAlignment="Center" />

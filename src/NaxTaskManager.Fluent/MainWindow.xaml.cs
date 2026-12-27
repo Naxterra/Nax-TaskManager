@@ -6,6 +6,7 @@ using Microsoft.UI.Composition.SystemBackdrops;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Animation;
@@ -20,6 +21,7 @@ public sealed partial class MainWindow : Window
     private SystemPage? systemPage;
     private NetworkWorkspacePage? networkWorkspace;
     private readonly PageSearchState pageSearch = new();
+    private readonly Dictionary<string, ToggleButton> navButtons;
     private string currentTag = "System";
 
     private static readonly Dictionary<string, Type> Pages = new()
@@ -43,15 +45,25 @@ public sealed partial class MainWindow : Window
             // Fall back to solid AppBackgroundBrush on environments without Mica support.
         }
 
-        NavSystemItem.Content = Loc.Get("Nav_System");
-        NavAutorunsItem.Content = Loc.Get("Nav_Autoruns");
+        navButtons = new Dictionary<string, ToggleButton>(StringComparer.Ordinal)
+        {
+            ["System"] = NavSystemBtn,
+            ["Processes"] = NavProcessesBtn,
+            ["Network"] = NavNetworkBtn,
+            ["Autoruns"] = NavAutorunsBtn,
+            ["Settings"] = NavSettingsBtn
+        };
+
+        NavSystemLabel.Text = Loc.Get("Nav_System");
+        NavProcessesLabel.Text = Loc.Get("Nav_Processes");
+        NavNetworkLabel.Text = Loc.Get("Nav_Network");
+        NavAutorunsLabel.Text = Loc.Get("Nav_Autoruns");
         SearchBox.PlaceholderText = Loc.Get("Palette_Placeholder");
+        ToolTipService.SetToolTip(NavSettingsBtn, Loc.Get("Palette_Settings") + " (Ctrl+,)");
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(NavSettingsBtn, Loc.Get("Palette_Settings"));
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(TopPauseButton, Loc.Get("Palette_Pause"));
         Inspector.CloseRequested += CloseInspector;
 
-        Navigation.DisplayModeChanged += (_, _) => UpdateNavigationChrome();
-        Navigation.Loaded += (_, _) => UpdateNavigationChrome();
-        Navigation.PaneOpened += (_, _) => UpdateNavigationChrome();
-        Navigation.PaneClosed += (_, _) => UpdateNavigationChrome();
         ExtendsContentIntoTitleBar = true;
         SetTitleBar(AppTitleBar);
         AppWindow.SetIcon("Assets/AppIcon.ico");
@@ -69,9 +81,7 @@ public sealed partial class MainWindow : Window
             }
         };
 
-        ElevationBar.IsOpen = false;
-        LimitedCard.Visibility = App.Monitor.IsElevated ? Visibility.Collapsed : Visibility.Visible;
-        LimitedText.Text = ElevationBar.Message;
+        ElevateButton.Visibility = App.Monitor.IsElevated ? Visibility.Collapsed : Visibility.Visible;
         VersionText.Text = "v" + (Assembly.GetExecutingAssembly().GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "").Split('+')[0];
         MachineText.Text = Environment.MachineName;
         MachineStats.Text = Loc.Get("Design_Collecting");
@@ -84,12 +94,7 @@ public sealed partial class MainWindow : Window
         {
             if (args.Reason == InfoBarCloseReason.CloseButton) App.Settings.ReplaceTaskManagerWanted = false;
         };
-        ElevationBar.Closed += (_, args) =>
-        {
-            if (args.Reason == InfoBarCloseReason.CloseButton) App.Settings.HideElevationNotice = true;
-        };
 
-        string limitedMessage = ElevationBar.Message;
         void onCollectionFailed(string message)
         {
             CollectionBar.Message = Loc.F("Collection_Failed", message);
@@ -98,14 +103,11 @@ public sealed partial class MainWindow : Window
         void onUpdated(Core.Monitoring.MonitorSnapshot snapshot)
         {
             CollectionBar.IsOpen = false;
-            ElevationBar.Message = snapshot.System.PerProcessNetworkFromService
-                ? Loc.Get("Limited_FeedMessage")
-                : limitedMessage;
-            LimitedText.Text = ElevationBar.Message;
             UpdateStatusStrip(snapshot);
         }
         void onPauseChanged()
         {
+            SyncPauseButton();
             if (App.Monitor.Latest is { } snapshot) UpdateStatusStrip(snapshot);
             else
             {
@@ -130,6 +132,7 @@ public sealed partial class MainWindow : Window
             else LiveDot.Fill = ThemeResources.GetBrush(WindowRoot, App.Monitor.Paused ? "StateWarnBrush" : "StateIdleBrush");
         };
         UpdateCaptionButtons();
+        SyncPauseButton();
 
         WindowRoot.KeyboardAcceleratorPlacementMode = KeyboardAcceleratorPlacementMode.Hidden;
         AddAccelerator(VirtualKey.Number1, () => Navigate("System"));
@@ -144,7 +147,7 @@ public sealed partial class MainWindow : Window
         string[] args = Environment.GetCommandLineArgs();
         int pageIndex = Array.IndexOf(args, "--page");
         string startPage = pageIndex >= 0 && pageIndex + 1 < args.Length ? args[pageIndex + 1] : "System";
-        NavigateInitialPage(startPage);
+        NavigatePage(startPage);
     }
 
     public bool IsInspectorOpen => Inspector.Visibility == Visibility.Visible;
@@ -172,17 +175,26 @@ public sealed partial class MainWindow : Window
         SearchBox.IsSuggestionListOpen = true;
     }
 
-    private void NavigateInitialPage(string startPage)
+    private void SyncPauseButton()
     {
-        if (startPage == "Settings")
+        bool paused = App.Monitor.Paused;
+        TopPauseButton.IsChecked = paused;
+        TopPauseIcon.Glyph = paused ? "\uE768" : "\uE769";
+        string label = paused ? Loc.Get("Palette_Resume") : Loc.Get("Palette_Pause");
+        ToolTipService.SetToolTip(TopPauseButton, label + " (Ctrl+P)");
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(TopPauseButton, label);
+    }
+
+    private void TopPause_Click(object sender, RoutedEventArgs e)
+    {
+        App.Monitor.Paused = TopPauseButton.IsChecked == true;
+    }
+
+    private void TopNav_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is ToggleButton { Tag: string tag })
         {
-            Navigation.Loaded += (_, _) => Navigation.SelectedItem = Navigation.SettingsItem;
-            return;
-        }
-        NavigatePage(startPage);
-        if (Navigation.SelectedItem is null && Navigation.MenuItems.Count > 0)
-        {
-            Navigation.SelectedItem = Navigation.MenuItems[0];
+            Navigate(tag);
         }
     }
 
@@ -224,9 +236,8 @@ public sealed partial class MainWindow : Window
     {
         if (tag is "Overview" or "Performance" or "Memory" or "Tuning" or "Cpu" or "Disk")
         {
-            string section = tag == "Performance" ? App.Settings.PerformanceSection : tag;
             Navigate("System", search);
-            if (ContentFrame.Content is SystemPage page) page.ShowSection(section);
+            if (ContentFrame.Content is SystemPage page) page.ShowSection(tag);
             return;
         }
         if (tag is "History" or "Rules" or "Blocked")
@@ -249,48 +260,38 @@ public sealed partial class MainWindow : Window
             if (ContentFrame.Content is StartupPage page) page.ShowSection(section);
             return;
         }
+        if (!Pages.ContainsKey(tag)) tag = "System";
         Navigate(tag, search);
     }
 
-    /// <summary>Opens the Network workspace on the Rules view focused on one app.</summary>
     public void ShowRules(string path)
     {
         Navigate("Network");
         if (ContentFrame.Content is NetworkWorkspacePage page) page.ShowRules(path);
     }
 
-    /// <summary>Opens Autoruns on the Background apps filter, optionally focusing one packaged app.</summary>
     public void ShowBackgroundApps(string? packageFamily = null)
     {
         Navigate("Autoruns", "");
         if (ContentFrame.Content is StartupPage page) page.ShowSection(StartupPage.BackgroundSection, packageFamily);
     }
 
-    /// <summary>Opens the blocked connections log in the Network workspace.</summary>
     public void ShowBlockedLog()
     {
         Navigate("Network");
         if (ContentFrame.Content is NetworkWorkspacePage page) page.ShowBlocked();
     }
 
-    /// <summary>Opens the Processes page with every app, largest first by the given column.</summary>
     public void ShowProcessesSorted(string column)
     {
         Navigate("Processes", "");
         if (ContentFrame.Content is ProcessesPage page) page.ShowSorted(column);
     }
 
-    /// <summary>Opens the Network workspace on Live with all apps, busiest first.</summary>
     public void ShowNetworkBusiest()
     {
         Navigate("Network", "");
         if (ContentFrame.Content is NetworkWorkspacePage page) page.ShowBusiest();
-    }
-
-    private void UpdateNavigationChrome()
-    {
-        bool expanded = Navigation.DisplayMode == NavigationViewDisplayMode.Expanded && Navigation.IsPaneOpen;
-        BrandPanel.Visibility = PaneFooterContent.Visibility = expanded ? Visibility.Visible : Visibility.Collapsed;
     }
 
     internal string SearchForPage(string page)
@@ -318,38 +319,20 @@ public sealed partial class MainWindow : Window
         if (ContentFrame.Content is NetworkWorkspacePage page) page.ShowApp(process);
     }
 
-    private void Navigate(string tag, string? search = null) => TryNavigate(tag, search);
-
-    private bool TryNavigate(string tag, string? search = null)
+    private void Navigate(string tag, string? search = null)
     {
+        if (!Pages.TryGetValue(tag, out Type? page)) tag = "System";
         if (search is not null)
         {
             pageSearch.SetForPage(tag, search);
             if (currentTag == tag) SetSearch(search);
         }
-        if (tag == "Settings")
-        {
-            if (Navigation.SettingsItem is not null) Navigation.SelectedItem = Navigation.SettingsItem;
-            else Navigation.Loaded += (_, _) => Navigation.SelectedItem = Navigation.SettingsItem;
-            return true;
-        }
-        foreach (object item in Navigation.MenuItems)
-        {
-            if (item is NavigationViewItem navigationItem && Equals(navigationItem.Tag, tag))
-            {
-                Navigation.SelectedItem = navigationItem;
-                return true;
-            }
-        }
-        return false;
-    }
 
-    private void Navigation_SelectionChanged(NavigationView sender, NavigationViewSelectionChangedEventArgs args)
-    {
-        string tag = args.IsSettingsSelected ? "Settings" : (args.SelectedItemContainer?.Tag as string ?? "System");
         currentTag = tag;
+        foreach (var (key, btn) in navButtons) btn.IsChecked = key == tag;
         SetSearch(pageSearch.Select(tag));
-        if (Pages.TryGetValue(tag, out Type? page) && ContentFrame.Content?.GetType() != page)
+
+        if (Pages.TryGetValue(tag, out page) && ContentFrame.Content?.GetType() != page)
         {
             try
             {
@@ -367,12 +350,6 @@ public sealed partial class MainWindow : Window
                 throw;
             }
         }
-    }
-
-    private void AppTitleBar_PaneToggleRequested(TitleBar sender, object args)
-    {
-        Navigation.IsPaneOpen = !Navigation.IsPaneOpen;
-        UpdateNavigationChrome();
     }
 
     // ===== Global Command Palette =====
@@ -466,7 +443,7 @@ public sealed partial class MainWindow : Window
         if (!string.IsNullOrEmpty(SearchBox.Text)) SetSearch("");
         SearchBox.IsSuggestionListOpen = false;
         if (ContentFrame.Content is Control content) content.Focus(FocusState.Programmatic);
-        else Navigation.Focus(FocusState.Programmatic);
+        else NavSystemBtn.Focus(FocusState.Programmatic);
         e.Handled = true;
     }
 
